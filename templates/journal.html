@@ -22,8 +22,8 @@
     <label aria-label="{{ moods[loop.index0] }}"><input type="radio" name="mood" value="{{ loop.index }}"{% if entry.mood == loop.index %} checked{% endif %} />{{ face }}</label>
     {% endfor %}
   </div>
-  <label class="fl">What went well<textarea name="went_well" rows="2">{{ entry.went_well }}</textarea></label>
-  <label class="fl">What to improve tomorrow<textarea name="improve" rows="2">{{ entry.improve }}</textarea></label>
+  <label class="fl">What went well?<textarea name="went_well" rows="2">{{ entry.went_well }}</textarea></label>
+  <label class="fl">What to improve tomorrow?<textarea name="improve" rows="2">{{ entry.improve }}</textarea></label>
   <label class="fl">Study hours (0 to 10)
     <input name="hours" type="number" min="0" max="10" step="0.5" value="{{ entry.hours if entry.hours is defined else 0 }}" />
   </label>
