@@ -48,6 +48,7 @@
 
     <script src="{{ url_for('static', filename='js/effect.js') }}"></script>
     <script src="{{ url_for('static', filename='js/password.js') }}"></script>
-    
+    {# W4: a page can add its own script here (Tasks adds dragdrop.js) #}
+    {% block scripts %}{% endblock %}
   </body>
 </html>
