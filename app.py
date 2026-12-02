@@ -58,6 +58,9 @@ def load_user():
         if user is None:                    # account was deleted: forget the old login
             session.clear()
         else:
+             # W4: Week 1 date as a real date (or None), so pages can count weeks from it
+            start_text = database.get_trimester_start(user_id)
+            user['trimester_start'] = parse_date(start_text) if start_text else None
             g.user = user
 
 
