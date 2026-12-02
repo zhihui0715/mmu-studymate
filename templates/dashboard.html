@@ -1,10 +1,24 @@
 {# dashboard.html - greeting and the four counters.             [OWNER: Kong Fu Sheng]
-   W3 page shell + study hours card. W4 adds today's top 3, W5 the trimester week bar, W6 the workload bar. #}
+   W3 page shell + study hours card. W4: trimester bar + today's top 3. W6 the workload bar. #}
 {% extends "base.html" %}
+{% from "_macros.html" import task_row with context %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 <h2>{{ greeting }}, {{ user.name }}</h2>
 <p class="sub">One task at a time is enough.</p>
+
+{# W4: short trimester bar. Full box with the week strip is on the Profile page. #}
+<div class="card">
+  {% if trimester %}
+  <div class="row"><b>{{ trimester.label }}</b><span class="mu">{% if trimester.term %}Term {{ trimester.term }}{% endif %}</span></div>
+  <div class="bar"><i style="width: {{ trimester.percent|round(1) }}%"></i></div>
+  {% else %}
+  {# no date yet: a reminder that links to Profile #}
+  <div class="row"><span class="mu">Set your trimester start date to see which week you are in.</span>
+    <a class="btn g" href="{{ url_for('account.profile') }}">Set date</a></div>
+  {% endif %}
+</div>
+<br />
 
 <div class="g4">
   <div class="card"><div class="n">{{ stats.today }}</div><div class="mu">Due today</div></div>
