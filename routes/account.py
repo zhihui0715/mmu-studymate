@@ -2,7 +2,9 @@
 
 W2: welcome, sign up, log in, log out.
 W3: /profile (edit name, email, course, semester) and change password.
-Passwords are never stored: generate_password_hash() makes a one-way hash (单向加密).
+W4: trimester card on /profile: pick an MMU term or type the Week 1 date, "Week N of 14", week strip.
+Passwords are never stored: 
+generate_password_hash() makes a one-way hash (单向加密).
 """
 import sqlite3                                   # built-in: to catch IntegrityError
 
@@ -10,7 +12,10 @@ from flask import Blueprint, flash, g, redirect, render_template, request, sessi
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import database
-from helpers import form_text, is_valid_email, login_required
+import game                                      # W4: trimester rules
+
+from data import TRIMESTERS                      # W4: official MMU term dates
+from helpers import form_text, is_valid_email, login_required, parse_date
 
 bp = Blueprint('account', __name__)              # page names start with 'account.'
 
@@ -88,8 +93,13 @@ def logout():
 
 def render_profile(profile_error='', password_error='', values=None):
     """`values` = what the student typed, shown again after an error (default: the saved profile)."""
+    start = g.user['trimester_start']            # W4: a date, or None
+    tri_dates = game.trimester_dates(start) if start else None
     return render_template('profile.html', profile_error=profile_error, password_error=password_error,
-                           values=values or g.user, semesters=SEMESTERS)
+                           values=values or g.user, semesters=SEMESTERS,
+                           terms=TRIMESTERS, current_term=tri_dates['term'] if tri_dates else '',
+                           tri=game.trimester_status(start, g.today), tri_dates=tri_dates,
+                           tri_start=start, today=g.today)
 
 
 @bp.route('/profile')
@@ -139,4 +149,29 @@ def password_save():
 
     database.set_password_hash(g.user['id'], generate_password_hash(new_password))
     flash('Password updated')
+    return redirect(url_for('account.profile'))
+
+# ---------- W4: trimester date ----------
+
+@bp.post('/profile/trimester')
+@login_required
+def trimester_save():
+    """Saves the first day of Week 1.
+    Term picked from the list -> its official date. Otherwise the typed date. Both empty -> cleared."""
+    term = request.form.get('term', '')
+    text = request.form.get('start', '').strip()
+    if term in TRIMESTERS:
+        text = TRIMESTERS[term]['teach'][0]       # official date wins over anything typed
+    elif term:                                    # a value that is not in our list (edited form)
+        flash('Choose a term from the list.')
+        return redirect(url_for('account.profile'))
+
+    if text and parse_date(text) is None:
+        flash('Enter a valid date.')
+    elif text:
+        database.set_trimester_start(g.user['id'], text)
+        flash('Trimester date saved')
+    else:
+        database.clear_trimester_start(g.user['id'])
+        flash('Trimester date cleared')
     return redirect(url_for('account.profile'))

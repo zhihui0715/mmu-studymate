@@ -1,5 +1,5 @@
-{# profile.html - edit profile and change password.              [OWNER: Zhi Hui]
-   W3 version. W4 adds the Trimester card (week 1 date, "Week N of 14") between the two forms. #}
+{# profile.html - edit profile, trimester date, change password.   [OWNER: Zhi Hui]
+   W3: profile + password forms. W4: the Trimester card (week 1 date, "Week N of 14", week strip). #}
 {% extends "base.html" %}
 {% block title %}Profile{% endblock %}
 {% block content %}
@@ -19,6 +19,48 @@
   <button class="btn wide">Save profile</button>
 </form>
 
+{# ===== W4: trimester card ===== #}
+<form class="card" method="post" action="{{ url_for('account.trimester_save') }}" novalidate>
+  <b>Trimester</b>
+
+  {# where today is (tri comes from game.trimester_status) #}
+  {% if tri %}
+  <div class="now-box">
+    <div class="mu">Today is {{ today.strftime('%a %d %b %Y') }}. You are in</div>
+    <div class="now-big">{% if tri.week %}Week {{ tri.week }} <span class="mu">of {{ tri.weeks }}</span>{% else %}{{ tri.label }}{% endif %}</div>
+    {# week strip: one box per teaching week. past = done, now = this week #}
+    {% if tri.weeks %}
+    <div class="weekstrip" aria-label="Teaching weeks">
+      {% for w in range(1, tri.weeks + 1) %}<span class="wk{% if w < tri.week %} past{% elif w == tri.week %} now{% endif %}">{{ w }}</span>{% endfor %}
+    </div>
+    {% elif tri.phase in ('study', 'exam', 'ended') %}
+    <div class="weekstrip" aria-label="Teaching weeks">
+      {% for w in range(1, tri_dates.weeks + 1) %}<span class="wk past">{{ w }}</span>{% endfor %}
+    </div>
+    {% endif %}
+    <div class="mu">
+      Week 1 started {{ tri_start.strftime('%a %d %b') }} · Teaching ends {{ tri_dates.teach_end.strftime('%a %d %b') }} ·
+      Study leave ends {{ tri_dates.study_end.strftime('%a %d %b') }} · Exams end {{ tri_dates.exam_end.strftime('%a %d %b %Y') }}
+    </div>
+  </div>
+  {% else %}
+  <div class="now-box"><div class="mu">No start date saved yet. Pick a term or enter a date below.</div></div>
+  {% endif %}
+
+  <label class="fl">MMU term
+    <select name="term" id="term-pick">
+      <option value="">Custom date</option>
+      {% for code, term in terms.items() %}<option value="{{ code }}" data-start="{{ term.teach[0] }}"{% if code == current_term %} selected{% endif %}>{{ term.label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="fl">Date Week 1 starts (first day of teaching)
+    <input name="start" id="term-start" type="date" data-today="{{ today.isoformat() }}" value="{{ tri_start.isoformat() if tri_start else '' }}" />
+  </label>
+  <div class="now-preview mu" id="term-preview" aria-live="polite"></div>
+  <div class="mu">Dates come from the MMU Academic Calendar 2026. For another trimester choose Custom date. Leave both empty to turn this off.</div>
+  <button class="btn wide">Save trimester date</button>
+</form>
+
 <form class="card" method="post" action="{{ url_for('account.password_save') }}" novalidate>
   <b>Change password</b>
   <label class="fl">Current password<span class="pw"><input name="current" type="password" autocomplete="current-password" /></span></label>
@@ -27,4 +69,9 @@
   <div class="err" role="alert">{{ password_error }}</div>
   <button class="btn wide">Update password</button>
 </form>
+{% endblock %}
+
+{% block scripts %}
+{# W4: live "Week N" preview for the trimester form #}
+<script src="{{ url_for('static', filename='js/trimester.js') }}"></script>
 {% endblock %}
