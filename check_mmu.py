@@ -1,6 +1,6 @@
 """check_mmu.py - automatic checks. Run before every pull request:  python check_mmu.py
 
-Each member adds checks in their own section. W2: Kong's urgency and task_score checks.
+Each member adds checks in their own section. W3: Kong's urgency and task_score checks.
 """
 from datetime import date
 
