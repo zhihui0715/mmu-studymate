@@ -38,3 +38,18 @@ PRIORITIES = ['Low', 'Medium', 'High', 'Critical']
 # Kanban columns in order (the tasks.status values) and the names shown. Used by the board from W4.
 COLUMNS = ['todo', 'prog', 'done']
 COLUMN_NAMES = {'todo': 'To do', 'prog': 'In progress', 'done': 'Completed'}
+
+# ---------- [OWNER: Zhi Hui] MMU trimesters (W4) ----------
+# Official dates from the MMU Academic Calendar 2026 (check the ARO site, they can change).
+# win = Week of Immersion, teach = 14 teaching weeks, study = study leave, exam = final exams.
+TRIMESTERS = {
+    '2610': {'label': 'Term 2610 (Mar/Apr 2026)', 'win': ('2026-04-03', '2026-04-05'),
+             'teach': ('2026-03-30', '2026-07-05'), 'study': ('2026-07-06', '2026-07-09'),
+             'exam': ('2026-07-10', '2026-07-26')},
+    '2620': {'label': 'Term 2620 (Jul/Aug 2026)', 'win': ('2026-08-09', '2026-08-16'),
+             'teach': ('2026-08-17', '2026-10-04'), 'study': ('2026-10-05', '2026-10-07'),
+             'exam': ('2026-10-08', '2026-10-18')},
+    '2630': {'label': 'Term 2630 (Oct/Nov 2026)', 'win': ('2026-11-01', '2026-11-08'),
+             'teach': ('2026-11-09', '2027-02-14'), 'study': ('2027-02-15', '2027-02-17'),
+             'exam': ('2027-02-18', '2027-03-07')},
+}

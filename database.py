@@ -51,6 +51,13 @@ CREATE TABLE IF NOT EXISTS tasks (
     est_hours    REAL NOT NULL DEFAULT 0 CHECK (est_hours >= 0)   -- read by Kong's planner
 );
 
+-- ===== [OWNER: Zhi Hui] trimester (W4) =====
+-- First day of Week 1 of the student's trimester. One row per user (PRIMARY KEY).
+CREATE TABLE IF NOT EXISTS trimester_start (
+    user_id    INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    start_day  TEXT NOT NULL                              -- e.g. 2026-11-09
+);
+
 -- ===== [OWNER: Kong Fu Sheng] journal =====
 CREATE TABLE IF NOT EXISTS journal (
     user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -148,6 +155,29 @@ def set_password_hash(user_id, password_hash):                  # W3: only the h
     db.execute('UPDATE users SET password_hash = ? WHERE id = ?', (password_hash, user_id))
     db.commit()
 
+# ---------- [OWNER: Zhi Hui] trimester (W4) ----------
+
+def get_trimester_start(user_id):
+    """The saved Week 1 date as text ('2026-11-09'), or None if not set."""
+    row = _one('SELECT start_day FROM trimester_start WHERE user_id = ?', (user_id,))
+    return row['start_day'] if row else None
+
+
+def set_trimester_start(user_id, day):
+    """Adds the date, or replaces the old one (ON CONFLICT = the user already has a row)."""
+    db = get_db()
+    db.execute(
+        'INSERT INTO trimester_start (user_id, start_day) VALUES (?, ?) '
+        'ON CONFLICT(user_id) DO UPDATE SET start_day = excluded.start_day', (user_id, day))
+    db.commit()
+
+
+def clear_trimester_start(user_id):
+    """Empty date box = turn trimester tracking off."""
+    db = get_db()
+    db.execute('DELETE FROM trimester_start WHERE user_id = ?', (user_id,))
+    db.commit()
+
 
 # ---------- [OWNER: Tan Yu Zhe] tasks W3 ----------
 
@@ -189,6 +219,14 @@ def update_task(user_id, task_id, fields):
         (fields['subject_id'], fields['name'], fields['description'], fields['type'],
          fields['due'], fields['priority'], fields['est_hours'], task_id, user_id),
     )
+    db.commit()
+
+def set_task_status(user_id, task_id, status, finished_on=''):      # W4: kanban moves
+    """Moves a task to 'todo' / 'prog' / 'done'. finished_on is only filled for 'done',
+    so moving a card back out of Completed clears the date again."""
+    db = get_db()
+    db.execute('UPDATE tasks SET status = ?, finished_on = ? WHERE id = ? AND user_id = ?',
+               (status, finished_on, task_id, user_id))
     db.commit()
 
 
