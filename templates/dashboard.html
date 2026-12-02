@@ -20,6 +20,14 @@
 </div>
 <br />
 
+{# W4: today's top 3 (routes/dashboard.py ranks them). The tick button finishes the task. #}
+<h2>Today's focus</h2>
+<p class="sub">Top 3 by deadline, priority and subject weight.</p>
+<div>
+  {% for task in top3 %}{{ task_row(task) }}{% else %}<div class="card mu">Nothing urgent. Enjoy the break.</div>{% endfor %}
+</div>
+<br />
+
 <div class="g4">
   <div class="card"><div class="n">{{ stats.today }}</div><div class="mu">Due today</div></div>
   <div class="card"><div class="n">{{ stats.week }}</div><div class="mu">Next 7 days</div></div>
