@@ -13,11 +13,11 @@ from datetime import timedelta                   # built-in: "3 days from today"
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 import database
-from data import PRIORITIES, TASK_TYPES
-from helpers import MAX_EST_HOURS, form_text, login_required, parse_date, parse_hours, redirect_back
+from data import COLUMN_NAMES, COLUMNS, PRIORITIES, TASK_TYPES
+from helpers import (MAX_EST_HOURS, describe_all, form_text, login_required, parse_date, parse_hours,
+                     redirect_back)
 
 bp = Blueprint('tasks', __name__)                # page names start with 'tasks.'
-
 
 def render_tasks(editing=None, form_task=None, error=''):
     """Draws the page. `editing` is None, 'new', or the id of the task being edited."""
@@ -31,10 +31,16 @@ def render_tasks(editing=None, form_task=None, error=''):
                          'due': (g.today + timedelta(days=3)).isoformat(), 'est_hours': 0}
         else:
             form_task = database.get_task(user_id, editing)
+
+    # W4: add labels (describe_all), then split the tasks into the 3 columns by status
+    tasks = describe_all(database.list_tasks(user_id))
+    board = {column: [t for t in tasks if t['status'] == column] for column in COLUMNS}
     return render_template(
-        'tasks.html', tasks=database.list_tasks(user_id), subjects=subjects, task_types=TASK_TYPES,
-        priorities=PRIORITIES, editing=editing, form_task=form_task, error=error, max_hours=MAX_EST_HOURS,
+        'tasks.html', board=board, columns=COLUMNS, column_names=COLUMN_NAMES, subjects=subjects,
+        task_types=TASK_TYPES, priorities=PRIORITIES, editing=editing, form_task=form_task, error=error,
+        max_hours=MAX_EST_HOURS,
     )
+
 
 
 @bp.route('/tasks')
