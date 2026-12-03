@@ -87,3 +87,31 @@ def trimester_status(start, today):
     if today <= t['exam_end']:
         return {'label': 'Final exams', 'percent': 100, 'phase': 'exam', 'term': t['term']}
     return {'label': 'Trimester ended', 'percent': 100, 'phase': 'ended', 'term': t['term']}
+
+# ---------- [OWNER: Tan Yu Zhe] deadline labels (W4) ----------
+
+def deadline_label(task, today):
+    """The small text on each task card."""
+    if task['status'] == 'done':
+        return 'Completed'
+    days = days_until(task['due'], today)
+    if days < 0:
+        return 'Needs attention'            # late: a kind word instead of "Overdue"
+    if days == 0:
+        return 'Due today'
+    if days == 1:
+        return 'Due tomorrow'
+    return f'{days} days remaining'
+
+
+def describe_task(task, today):
+    """Copies the task and adds what the pages need: done, overdue, label, pw (priority 1-4)."""
+    done = task['status'] == 'done'
+    return {
+        **task,                             # ** = copy every key of the old dict
+        'done': done,
+        'overdue': (not done) and days_until(task['due'], today) < 0,
+        'label': deadline_label(task, today),
+        'pw': PRIORITY_WEIGHT[task['priority']],   # colours the tick circle
+    }
+
