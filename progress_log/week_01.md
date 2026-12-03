@@ -2,20 +2,4 @@
 
 Planned: Repo, branches, Git set-up, Kanbedu, wireframes
 
-## Zhi Hui
-- Done:
-- Problem:
-- Next week:
-
-## Kong
-- Done:
-- Problem:
-- Next week:
-
-## Tan
-- Done:
-- Problem:
-- Next week:
-
-## Supervisor said
--
+None. Public holiday week, no meeting. The project started in Week 2.
