@@ -5,8 +5,10 @@ Pages:  /tasks                  the task list (earliest due date first)
         /tasks?edit=<id>        the list with one task open for editing
         /tasks/save             POST: save a new or edited task
         /tasks/<id>/delete      POST: delete a task
-W3: a plain list. W4 turns it into the kanban board (To do / In progress / Completed),
-W5 adds search and filters.
+        /tasks/<id>/complete    POST: tick a task done (W4, used by the dashboard top 3)
+        /tasks/<id>/move        POST: move a card to another column (W4, arrows or drag and drop)
+W3: a plain list. W4: kanban board (To do / In progress / Completed) + deadline labels.
+W5 adds search and filters, and XP when a task is finished.
 """
 from datetime import timedelta                   # built-in: "3 days from today"
 
@@ -18,6 +20,7 @@ from helpers import (MAX_EST_HOURS, describe_all, form_text, login_required, par
                      redirect_back)
 
 bp = Blueprint('tasks', __name__)                # page names start with 'tasks.'
+
 
 def render_tasks(editing=None, form_task=None, error=''):
     """Draws the page. `editing` is None, 'new', or the id of the task being edited."""
@@ -40,7 +43,6 @@ def render_tasks(editing=None, form_task=None, error=''):
         task_types=TASK_TYPES, priorities=PRIORITIES, editing=editing, form_task=form_task, error=error,
         max_hours=MAX_EST_HOURS,
     )
-
 
 
 @bp.route('/tasks')
@@ -104,13 +106,6 @@ def task_save():
         flash('Task saved')
     return redirect(url_for('tasks.tasks'))
 
-
-@bp.post('/tasks/<int:task_id>/delete')
-@login_required
-def task_delete(task_id):
-    database.delete_task(g.user['id'], task_id)  # AND user_id = ? inside: only your own
-    flash('Task deleted')
-    return redirect_back('tasks.tasks')          # back to the list (W4 forms send a 'next' address)
 
 # ---------- W4: finishing and moving tasks ----------
 
