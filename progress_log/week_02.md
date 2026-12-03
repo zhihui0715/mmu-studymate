@@ -3,7 +3,7 @@
 Planned: Sign up, log in, subjects, journal
 
 ## Zhi Hui
-- Done: created the GitHub repo and feature branches, set up the basic skeleton layout and the folder structure for the project
+- Done: created the GitHub repo and feature branches, set up the basic skeleton layout and the folder structure for the project, did the market research on similar study apps
 - Problem: none
 - Next week: sign up, log in, shared page layout
 
