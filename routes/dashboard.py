@@ -2,7 +2,9 @@
 
 W3: page shell: greeting, the four task counters (Tan's list_tasks) and the study hours card
     (journal hours = what you studied, task est_hours = what your tasks need).
-Later: today's top 3 (W4), trimester week bar (W5), weekly workload (W6), journal reminder.
+W4: today's top 3 tasks, ranked by game.task_score (priority x urgency x subject weight),
+    and a short trimester bar (reads Zhi Hui's game.trimester_status; the full box is on Profile).
+Later: weekly workload (W6), journal reminder.
 This page only READS data, it never changes it.
 """
 from datetime import datetime, timedelta         # built-in: the current hour, day maths
@@ -11,7 +13,7 @@ from flask import Blueprint, g, render_template
 
 import database
 import game
-from helpers import login_required
+from helpers import describe_all, login_required
 
 bp = Blueprint('dashboard', __name__)            # page names start with 'dashboard.'
 
@@ -19,7 +21,7 @@ bp = Blueprint('dashboard', __name__)            # page names start with 'dashbo
 @bp.route('/dashboard')
 @login_required
 def dashboard():
-    tasks = database.list_tasks(g.user['id'])
+    tasks = describe_all(database.list_tasks(g.user['id']))   # W4: adds label/overdue for the top 3 rows
     open_tasks = [t for t in tasks if t['status'] != 'done']
     days = lambda t: game.days_until(t['due'], g.today)    # a tiny function: days until this task is due
 
@@ -37,6 +39,12 @@ def dashboard():
         'needed': sum(t['est_hours'] for t in open_tasks if 0 <= days(t) <= 7),
     }
 
+    # W4: today's top 3 = the 3 open tasks with the highest score (biggest first)
+    ranked = sorted(open_tasks, key=lambda t: game.task_score(t, g.today), reverse=True)
+    top3 = ranked[:3]
+
     hour = datetime.now().hour
     greeting = 'Good morning' if hour < 12 else 'Good afternoon' if hour < 18 else 'Good evening'
-    return render_template('dashboard.html', greeting=greeting, stats=stats, hours=hours)
+    return render_template('dashboard.html', greeting=greeting, stats=stats, hours=hours,
+                           top3=top3,
+                           trimester=game.trimester_status(g.user['trimester_start'], g.today))   # W4: None if no date saved
