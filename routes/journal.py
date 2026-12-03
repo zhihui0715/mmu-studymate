@@ -1,7 +1,8 @@
 """routes/journal.py - the daily journal.                     [OWNER: Kong Fu Sheng]
 
 W2: mood, what went well, what to improve, study hours. One entry per day; past days editable.
-Later: journal XP (W7, with Zhi Hui), task counts (W4), planner and insights.
+W4: tasks finished and due on the chosen day (count_done, count_due).
+Later: journal XP (W7, with Zhi Hui).
 """
 import math                                      # built-in: isfinite()
 
@@ -15,8 +16,11 @@ bp = Blueprint('journal', __name__)
 
 
 def render_journal(day, entry, error=''):
+    tasks = database.list_tasks(g.user['id'])    # W4: Tan's tasks, for the two counts
     return render_template('journal.html', day=day, entry=entry or {}, error=error,
                            mood_faces=MOOD_FACES, moods=MOODS,
+                           count_done=sum(1 for t in tasks if t['finished_on'] == day),   # finished that day
+                           count_due=sum(1 for t in tasks if t['due'] == day),            # due that day
                            past_days=database.recent_journal(g.user['id']), today=g.today.isoformat())
 
 
@@ -34,7 +38,7 @@ def journal_save():
     chosen = parse_date(request.form.get('date'))
     if chosen is None or chosen > g.today:
         abort(400)
-    day = chosen.isoformat() # covert to string for database and template
+    day = chosen.isoformat()
 
     mood_text = request.form.get('mood', '')
     try:
@@ -49,8 +53,7 @@ def journal_save():
     if not (0 <= hours <= 10 and math.isfinite(hours)):
         return render_journal(day, entry, 'Study hours must be between 0 and 10.')
 
-    is_new = not database.has_journal_entry(g.user['id'], day) # True if this is the first entry for that day
+    is_new = not database.has_journal_entry(g.user['id'], day)
     database.save_journal_entry(g.user['id'], day, entry['mood'], entry['went_well'], entry['improve'], hours)
     flash('Summary saved' if is_new else 'Summary updated')
     return redirect(url_for('journal.journal', date=day))
-
