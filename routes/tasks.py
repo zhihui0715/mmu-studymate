@@ -111,3 +111,44 @@ def task_delete(task_id):
     database.delete_task(g.user['id'], task_id)  # AND user_id = ? inside: only your own
     flash('Task deleted')
     return redirect_back('tasks.tasks')          # back to the list (W4 forms send a 'next' address)
+
+# ---------- W4: finishing and moving tasks ----------
+
+def finish_task(task):
+    """Marks a task done with today's date. W4: status only. W5 (Zhi Hui) adds XP here."""
+    database.set_task_status(g.user['id'], task['id'], 'done', g.today.isoformat())
+    flash('Task completed')
+
+
+@bp.post('/tasks/<int:task_id>/complete')
+@login_required
+def task_complete(task_id):
+    """The round tick button (dashboard top 3)."""
+    task = database.get_task(g.user['id'], task_id) or abort(404)   # not yours -> 404
+    if task['status'] != 'done':                 # ticking twice does nothing
+        finish_task(task)
+    return redirect_back()
+
+
+@bp.post('/tasks/<int:task_id>/move')
+@login_required
+def task_move(task_id):
+    """Moves a card: ◀ ▶ buttons, or drag and drop (static/js/dragdrop.js posts the same form)."""
+    task = database.get_task(g.user['id'], task_id) or abort(404)
+    status = request.form.get('status', '')
+    if status not in COLUMNS:                    # only todo / prog / done are allowed
+        abort(400)
+    if status != task['status']:
+        if status == 'done':
+            finish_task(task)                    # Completed goes through the same path as ticking
+        else:
+            database.set_task_status(g.user['id'], task_id, status)   # finished_on goes back to ''
+    return redirect_back('tasks.tasks')
+
+
+@bp.post('/tasks/<int:task_id>/delete')
+@login_required
+def task_delete(task_id):
+    database.delete_task(g.user['id'], task_id)  # AND user_id = ? inside: only your own
+    flash('Task deleted')
+    return redirect_back('tasks.tasks')          # back to the list (W4 forms send a 'next' address)
