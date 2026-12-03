@@ -878,3 +878,154 @@ a.land-logo {
   font-weight: 800;
   color: var(--mu);
 }
+
+
+/* ===== [OWNER: Tan Yu Zhe] W4: tick button, kanban board =====
+   .chk = round tick (border colour = priority), .col = drop zone, .kc = card, .over = column under the dragged card */
+.chk {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 3px solid var(--mu);
+  background: none;
+  flex: none;
+}
+
+.chk.p4 { border-color: #ff4d6d; }   /* Critical */
+.chk.p3 { border-color: #ffb020; }   /* High */
+.chk.p2 { border-color: #4da3ff; }   /* Medium */
+
+.chk:hover {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.task.done {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.kb {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.col {
+  background: color-mix(in srgb, var(--sf), var(--bg) 40%);
+  border: 2px dashed var(--ln);
+  border-radius: 20px;
+  padding: 10px;
+  min-height: 170px;
+}
+
+.col.d {
+  max-height: 560px;                /* Completed can get long: scroll inside it */
+  overflow-y: auto;
+}
+
+.col.over {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--sf));
+}
+
+.col h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.kc {
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  border-radius: 16px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  cursor: grab;
+}
+
+.kc.dg {
+  opacity: 0.4;                     /* the card being dragged */
+}
+
+.kc .ds {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+  max-height: 58px;
+  overflow: hidden;
+}
+
+.kc .ac button {
+  background: none;
+  border: 1px solid var(--ln);
+  border-radius: 99px;
+  padding: 0 9px;
+  font-size: 13px;
+  color: var(--mu);
+}
+
+@media (max-width: 700px) {
+  .kb {
+    grid-template-columns: 1fr;     /* phones: columns stack */
+  }
+}
+
+
+/* ===== [OWNER: Zhi Hui] W4: profile "which week am I in" box and week strip ===== */
+.now-box {
+  margin: 10px 0 4px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--sf));
+  border: 1px solid var(--accent);
+}
+
+.now-big {
+  font: 800 30px Nunito;
+  color: var(--at);
+  line-height: 1.2;
+}
+
+.now-big .mu {
+  font-size: 16px;
+}
+
+.weekstrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 8px 0;
+}
+
+.wk {                               /* one box per teaching week */
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--ln);
+  background: var(--sf);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--mu);
+}
+
+.wk.past {
+  background: color-mix(in srgb, var(--accent) 30%, var(--sf));
+  border-color: transparent;
+  color: var(--tx);
+}
+
+.wk.now {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+  transform: scale(1.15);
+}
+
+.now-preview {
+  min-height: 20px;
+  margin: 6px 0;
+  color: var(--at);
+}
