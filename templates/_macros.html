@@ -1,0 +1,21 @@
+{# _macros.html - small HTML pieces more than one page uses.          [OWNER: KONG FU SHENG] (W4)
+   Import:  {% from "_macros.html" import next_field, task_row with context %}
+   "with context" lets the macros see `request`. #}
+
+{# Hidden field: the page to come back to after a button press (read by helpers.redirect_back). #}
+{% macro next_field() %}<input type="hidden" name="next" value="{{ request.full_path }}" />{% endmacro %}
+
+{# One task as a list row with a tick button (Dashboard top 3; Calendar later).
+   `task` must come from describe_all() so it has label, overdue, done and pw. #}
+{% macro task_row(task) %}
+<div class="card task{% if task.done %} done{% endif %}">
+  <form method="post" action="{{ url_for('tasks.task_complete', task_id=task.id) }}" style="display: contents">
+    {{ next_field() }}
+    <button class="chk p{{ task.pw }}" aria-label="Complete {{ task.name }}"></button>
+  </form>
+  <div class="t">{{ task.name }}<div class="mu">
+      <span class="dot" style="background: {{ task.subject_color }}"></span>{{ task.subject_code }} · {{ task.type }} · <span class="{{ 'od' if task.overdue }}">{{ task.label }}</span>
+    </div>{% if task.overdue %}<div class="od">This one needs you.</div>{% endif %}</div>
+  <span class="pri">{{ task.priority }}</span>
+</div>
+{% endmacro %}
