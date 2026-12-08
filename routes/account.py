@@ -1,10 +1,12 @@
 """routes/account.py - welcome page, sign up, log in, log out, profile.     [OWNER: Zhi Hui]
 
 W2: welcome, sign up, log in, log out.
-W3: /profile (edit name, email, course, semester) and change password.
-W4: trimester card on /profile: pick an MMU term or type the Week 1 date, "Week N of 14", week strip.
-Passwords are never stored: 
-generate_password_hash() makes a one-way hash (单向加密).
+W3: /profile (edit name, email, course) and change password.
+W4: trimester card on /profile: "Week N of 14" and a week strip.
+After W4 feedback: the student types 4 dates (Week 1 start, teaching end, exam start, exam end).
+    An MMU term from the list only fills the boxes in, the typed dates are what gets saved.
+    The Semester dropdown was removed: it was only a label and nothing used it.
+Passwords are never stored: generate_password_hash() makes a one-way hash (单向加密).
 """
 import sqlite3                                   # built-in: to catch IntegrityError
 
@@ -13,14 +15,12 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 import database
 import game                                      # W4: trimester rules
-
 from data import TRIMESTERS                      # W4: official MMU term dates
 from helpers import form_text, is_valid_email, login_required, parse_date
 
 bp = Blueprint('account', __name__)              # page names start with 'account.'
 
 AFTER_LOGIN = 'dashboard.dashboard'              # W3 (Kong): login now goes to his dashboard
-SEMESTERS = ('Semester 1', 'Semester 2', 'Semester 3')
 
 
 @bp.route('/')
@@ -91,15 +91,18 @@ def logout():
 
 # ---------- W3: profile and password ----------
 
-def render_profile(profile_error='', password_error='', values=None):
-    """`values` = what the student typed, shown again after an error (default: the saved profile)."""
-    start = g.user['trimester_start']            # W4: a date, or None
-    tri_dates = game.trimester_dates(start) if start else None
+def render_profile(profile_error='', password_error='', values=None, tri_error='', tri_values=None):
+    """`values` / `tri_values` = what the student typed, shown again after an error (default: what is saved)."""
+    t = g.user['trimester']                       # W4: dict of 4 dates, or None
     return render_template('profile.html', profile_error=profile_error, password_error=password_error,
-                           values=values or g.user, semesters=SEMESTERS,
-                           terms=TRIMESTERS, current_term=tri_dates['term'] if tri_dates else '',
-                           tri=game.trimester_status(start, g.today), tri_dates=tri_dates,
-                           tri_start=start, today=g.today)
+                           values=values or g.user, terms=TRIMESTERS,
+                           tri=game.trimester_status(t, g.today), today=g.today,
+                           tri_error=tri_error, tri_values=tri_values or _saved_trimester_text(t))
+
+
+def _saved_trimester_text(t):
+    """The saved dates as '2026-11-09' text for the date boxes ('' each if nothing saved)."""
+    return {f: t[f].isoformat() if t else '' for f in database.TRIMESTER_FIELDS}
 
 
 @bp.route('/profile')
@@ -112,8 +115,8 @@ def profile():
 @login_required
 def profile_save():
     name, course = form_text('name', 60), form_text('course', 120)
-    email, semester = form_text('email', 254).lower(), request.form.get('semester', '')
-    typed = {'name': name, 'email': email, 'course': course, 'semester': semester}
+    email = form_text('email', 254).lower()
+    typed = {'name': name, 'email': email, 'course': course}
     other = database.get_user_by_email(email)    # someone else with this email?
 
     if not name:
@@ -122,13 +125,11 @@ def profile_save():
         return render_profile(profile_error='Enter a valid email address.', values=typed)
     if not course:
         return render_profile(profile_error='Please enter your course.', values=typed)
-    if semester not in SEMESTERS:                 # only the 3 allowed values are saved
-        return render_profile(profile_error='Choose a semester.', values=typed)
     if other and other['id'] != g.user['id']:
         return render_profile(profile_error='Another account already uses this email.', values=typed)
 
     try:
-        database.update_profile(g.user['id'], name, email, course, semester)
+        database.update_profile(g.user['id'], name, email, course)
     except sqlite3.IntegrityError:                # same email saved by someone at the same moment
         return render_profile(profile_error='Another account already uses this email.', values=typed)
     flash('Profile saved')
@@ -151,27 +152,27 @@ def password_save():
     flash('Password updated')
     return redirect(url_for('account.profile'))
 
-# ---------- W4: trimester date ----------
+
+# ---------- W4: trimester dates (changed after W4 feedback) ----------
 
 @bp.post('/profile/trimester')
 @login_required
 def trimester_save():
-    """Saves the first day of Week 1.
-    Term picked from the list -> its official date. Otherwise the typed date. Both empty -> cleared."""
-    term = request.form.get('term', '')
-    text = request.form.get('start', '').strip()
-    if term in TRIMESTERS:
-        text = TRIMESTERS[term]['teach'][0]       # official date wins over anything typed
-    elif term:                                    # a value that is not in our list (edited form)
-        flash('Choose a term from the list.')
+    """Saves the 4 trimester dates. All 4 empty -> tracking turned off."""
+    typed = {f: form_text(f, 10) for f in database.TRIMESTER_FIELDS}
+    if not any(typed.values()):
+        database.clear_trimester_dates(g.user['id'])
+        flash('Trimester dates cleared')
         return redirect(url_for('account.profile'))
 
-    if text and parse_date(text) is None:
-        flash('Enter a valid date.')
-    elif text:
-        database.set_trimester_start(g.user['id'], text)
-        flash('Trimester date saved')
-    else:
-        database.clear_trimester_start(g.user['id'])
-        flash('Trimester date cleared')
+    dates = {f: parse_date(text) for f, text in typed.items()}
+    if None in dates.values():                    # a box is empty or not a real date
+        return render_profile(tri_error='Fill in all 4 dates (or leave all 4 empty to turn this off).',
+                              tri_values=typed)
+    error = game.check_trimester(dates)
+    if error:
+        return render_profile(tri_error=error, tri_values=typed)
+
+    database.set_trimester_dates(g.user['id'], typed)
+    flash('Trimester dates saved')
     return redirect(url_for('account.profile'))
