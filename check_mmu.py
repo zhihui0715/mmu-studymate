@@ -74,4 +74,3 @@ assert game.trimester_status(typed, typed + timedelta(weeks=14))['label'] == 'St
 assert game.trimester_status(typed, typed + timedelta(weeks=14, days=3))['label'] == 'Final exams'
 
 print('check_mmu.py: all checks passed')
-    

@@ -2,7 +2,8 @@
 
 W2: sections 1-3, load_user() with g.today and g.user only, inject_globals() with user and nav_tabs.
 W3: three new menu tabs (Dashboard, Tasks, Profile).
-W4: load_user() also loads the trimester Week 1 date into g.user['trimester_start'].
+W4: load_user() also loads the trimester dates into g.user['trimester'].
+    After W4 feedback: 4 dates typed by the student instead of 1 (see database.trimester_dates).
 Run:  python -m flask run --debug
 """
 import os                                   # built-in: file paths + environment variables
@@ -11,6 +12,7 @@ from datetime import date                   # built-in: today's date
 from flask import Flask, g, session         # third-party: app, per-request storage, login cookie
 
 import database                             # project file
+import game                                 # project file (top bar trimester chip)
 from helpers import parse_date              # project file (W4)
 from routes import ALL_BLUEPRINTS           # project file
 
@@ -22,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))   # full path of the project f
 app = Flask(__name__, instance_path=os.path.join(HERE, 'instance'))   # instance/ holds the database
 
 app.config.update(
-    SECRET_KEY=os.environ.get('SECRET_KEY', 'dev-only-change-me'),  # signs the login cookie 
+    SECRET_KEY=os.environ.get('SECRET_KEY', 'dev-only-change-me'),  # signs the login cookie (签名)
     DATABASE=os.path.join(app.instance_path, 'studymate.db'),       # full path to the SQLite file
     SESSION_COOKIE_SAMESITE='Lax',                                  # blocks cross-site form attacks (CSRF)
 )
@@ -60,15 +62,18 @@ def load_user():
         if user is None:                    # account was deleted: forget the old login
             session.clear()
         else:
-            # W4: Week 1 date as a real date (or None), so pages can count weeks from it
-            start_text = database.get_trimester_start(user_id)
-            user['trimester_start'] = parse_date(start_text) if start_text else None
+            # W4: the trimester dates as real dates (or None), so pages can count weeks from them
+            saved = database.get_trimester_dates(user_id)
+            user['trimester'] = {k: parse_date(v) for k, v in saved.items()} if saved else None
             g.user = user
 
 
 @app.context_processor                      # values every template can use
 def inject_globals():
-    return {'user': g.get('user'), 'nav_tabs': NAV_TABS}
+    user = g.get('user')
+    # After W4 feedback: the top bar chip shows "Week 5 of 14" (None if no trimester dates saved)
+    tri_now = game.trimester_status(user['trimester'], g.today) if user else None
+    return {'user': user, 'nav_tabs': NAV_TABS, 'trimester_now': tri_now}
 
 
 # ---------- start the server (always last) ----------
