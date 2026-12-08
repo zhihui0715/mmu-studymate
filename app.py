@@ -1,13 +1,14 @@
 """app.py - the starting point of StudyMate.                [OWNER: Zhi Hui]
 
 W2: sections 1-3, load_user() with g.today and g.user only, inject_globals() with user and nav_tabs.
+W3: three new menu tabs (Dashboard, Tasks, Profile).
+W4: load_user() also loads the trimester Week 1 date into g.user['trimester_start'].
 Run:  python -m flask run --debug
 """
 import os                                   # built-in: file paths + environment variables
 from datetime import date                   # built-in: today's date
 
-from flask import Flask, g, session         # third-party: app, per-request storage, login cookie 
-
+from flask import Flask, g, session         # third-party: app, per-request storage, login cookie
 
 import database                             # project file
 from helpers import parse_date              # project file (W4)
@@ -53,19 +54,19 @@ NAV_TABS = [
 def load_user():
     g.today = date.today()
     g.user = None                           # default: nobody logged in
-    user_id = session.get('uid')            
+    user_id = session.get('uid')            # the id saved at login, or None
     if user_id:
         user = database.get_user(user_id)
         if user is None:                    # account was deleted: forget the old login
             session.clear()
         else:
-             # W4: Week 1 date as a real date (or None), so pages can count weeks from it
+            # W4: Week 1 date as a real date (or None), so pages can count weeks from it
             start_text = database.get_trimester_start(user_id)
             user['trimester_start'] = parse_date(start_text) if start_text else None
             g.user = user
 
 
-@app.context_processor                      # return ditcs to every template (HTML page)
+@app.context_processor                      # values every template can use
 def inject_globals():
     return {'user': g.get('user'), 'nav_tabs': NAV_TABS}
 
