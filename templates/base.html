@@ -18,6 +18,8 @@
       <header class="top">
         <span class="logo"><img class="mmu-logo" src="{{ url_for('static', filename='img/mmu-logo.png') }}" alt="MMU" /> StudyMate</span>
         <div class="top-actions">
+          {# after W4 feedback: trimester week replaces the old "Semester 1" label; links to Profile #}
+          {% if trimester_now %}<a class="chip tri-chip" href="{{ url_for('account.profile') }}" title="Trimester dates (Profile)"><i></i>{{ trimester_now.label }}</a>{% endif %}
           <span class="mu chip">{{ user.name }}</span>
           <form method="post" action="{{ url_for('account.logout') }}"><button class="ico">Log out</button></form>
         </div>
@@ -52,4 +54,3 @@
     {% block scripts %}{% endblock %}
   </body>
 </html>
-

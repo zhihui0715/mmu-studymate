@@ -2,7 +2,7 @@
 
 Shared file: each member edits ONLY their own marked section.
 """
-from datetime import date, timedelta            # built-in: dates
+from datetime import date, datetime            # built-in: dates
 
 from data import TRIMESTERS                 # project file (W4, Zhi Hui)
 
@@ -32,62 +32,6 @@ def task_score(task, today, stage=1.0):
     boost = stage if task.get('type') in HEAVY_TYPES else 1.0
     return PRIORITY_WEIGHT[task['priority']] * urgency(days_until(task['due'], today)) * task['subject_weight'] * boost
 
-# ---------- [OWNER: Zhi Hui] MMU trimester (W4) ----------
-# Known terms use the dates in data.TRIMESTERS. Any other Week 1 date uses the usual
-# MMU shape: 14 teaching weeks, 3 days study leave, 15 days of exams.
-DEFAULT_TEACHING_WEEKS = 14
-DEFAULT_STUDY_DAYS = 3
-DEFAULT_EXAM_DAYS = 15
-
-
-def _day(text):
-    """'2026-11-09' -> date(2026, 11, 9)."""
-    return date.fromisoformat(text)
-
-
-def trimester_dates(start):
-    """Key dates of the trimester whose Week 1 starts on `start`.
-    Returns term ('2630' or '' if typed by hand), win_start, teach_end, study_end, exam_end, weeks."""
-    for code, term in TRIMESTERS.items():
-        if _day(term['teach'][0]) == start:            # one of the official MMU terms
-            teach_end = _day(term['teach'][1])
-            return {'term': code, 'win_start': _day(term['win'][0]), 'teach_end': teach_end,
-                    'study_end': _day(term['study'][1]), 'exam_end': _day(term['exam'][1]),
-                    'weeks': ((teach_end - start).days + 1) // 7}
-    # a date typed by hand: count forward from it
-    teach_end = start + timedelta(weeks=DEFAULT_TEACHING_WEEKS) - timedelta(days=1)
-    study_end = teach_end + timedelta(days=DEFAULT_STUDY_DAYS)
-    return {'term': '', 'win_start': None, 'teach_end': teach_end, 'study_end': study_end,
-            'exam_end': study_end + timedelta(days=DEFAULT_EXAM_DAYS), 'weeks': DEFAULT_TEACHING_WEEKS}
-
-
-def week_number(start, day):
-    """Week 1 = days 0-6, Week 2 = days 7-13 ...  (// = whole-number division)."""
-    return (day - start).days // 7 + 1
-
-
-def trimester_status(start, today):
-    """Where today is in the trimester. None if no date is saved.
-    phase: before / win / teaching / study / exam / ended."""
-    if start is None:
-        return None
-    t = trimester_dates(start)
-    if today < start:
-        if t['win_start'] and today >= t['win_start']:
-            return {'label': 'Week of Immersion', 'percent': 0, 'phase': 'win', 'term': t['term']}
-        days = (start - today).days
-        return {'label': f"Trimester starts in {days} day{'s' if days != 1 else ''}", 'percent': 0,
-                'phase': 'before', 'term': t['term']}
-    if today <= t['teach_end']:
-        week = week_number(start, today)
-        return {'label': f"Week {week} of {t['weeks']}", 'percent': week / t['weeks'] * 100,
-                'phase': 'teaching', 'term': t['term'], 'week': week, 'weeks': t['weeks']}
-    if today <= t['study_end']:
-        return {'label': 'Study leave', 'percent': 100, 'phase': 'study', 'term': t['term']}
-    if today <= t['exam_end']:
-        return {'label': 'Final exams', 'percent': 100, 'phase': 'exam', 'term': t['term']}
-    return {'label': 'Trimester ended', 'percent': 100, 'phase': 'ended', 'term': t['term']}
-
 # ---------- [OWNER: Tan Yu Zhe] deadline labels (W4) ----------
 
 def deadline_label(task, today):
@@ -95,23 +39,81 @@ def deadline_label(task, today):
     if task['status'] == 'done':
         return 'Completed'
     days = days_until(task['due'], today)
-    if days < 0:
-        return 'Needs attention'            # late: a kind word instead of "Overdue"
+    if days < 0:                            # after W4 feedback: plain, and says how late
+        return f"Overdue · {-days} day{'s' if days != -1 else ''} late"
     if days == 0:
-        return 'Due today'
+        return 'Due today · Needs attention'   # after W4 feedback: "Needs attention" is for today
     if days == 1:
         return 'Due tomorrow'
     return f'{days} days remaining'
 
 
+def time_label(stamp):
+    """'2026-12-08 14:20' -> '8 Dec 2026, 14:20'. '' stays '' (after W4 feedback)."""
+    if not stamp:
+        return ''
+    when = datetime.strptime(stamp, '%Y-%m-%d %H:%M')
+    return f"{when.day} {when.strftime('%b %Y, %H:%M')}"
+
+
 def describe_task(task, today):
-    """Copies the task and adds what the pages need: done, overdue, label, pw (priority 1-4)."""
+    """Copies the task and adds what the pages need: done, overdue, today, label, pw (priority 1-4),
+    created and updated (after W4 feedback; updated is '' when the task was never changed)."""
     done = task['status'] == 'done'
     return {
         **task,                             # ** = copy every key of the old dict
         'done': done,
         'overdue': (not done) and days_until(task['due'], today) < 0,
+        'today': (not done) and days_until(task['due'], today) == 0,   # after W4 feedback: amber label
         'label': deadline_label(task, today),
         'pw': PRIORITY_WEIGHT[task['priority']],   # colours the tick circle
+        'created': time_label(task.get('created_at', '')),
+        'updated': time_label(task.get('updated_at', '')) if task.get('updated_at') != task.get('created_at') else '',
     }
 
+# ---------- [OWNER: Zhi Hui] MMU trimester (W4, changed after W4 feedback) ----------
+# The student types 4 dates on Profile, so nothing here goes out of date when MMU changes its calendar.
+# `t` = {'start', 'teach_end', 'exam_start', 'exam_end'}, all date objects (app.py builds it).
+# Study leave = the days between teach_end and exam_start.
+
+
+def teaching_weeks(t):
+    """14 for a normal MMU trimester. A part week at the end counts as a week."""
+    return ((t['teach_end'] - t['start']).days + 7) // 7
+
+
+def week_number(start, day):
+    """Week 1 = days 0-6, Week 2 = days 7-13 ...  (// = whole-number division)."""
+    return (day - start).days // 7 + 1
+
+
+def check_trimester(t):
+    """'' if the 4 dates are in the right order, otherwise the message to show."""
+    if not t['start'] < t['teach_end']:
+        return 'Teaching must end after Week 1 starts.'
+    if not t['teach_end'] < t['exam_start']:
+        return 'Exams must start after teaching ends.'
+    if not t['exam_start'] <= t['exam_end']:
+        return 'Exams cannot end before they start.'
+    return ''
+
+
+def trimester_status(t, today):
+    """Where today is in the trimester. None if no dates are saved.
+    phase: before / teaching / study / exam / ended."""
+    if t is None:
+        return None
+    weeks = teaching_weeks(t)
+    if today < t['start']:
+        days = (t['start'] - today).days
+        return {'label': f"Trimester starts in {days} day{'s' if days != 1 else ''}", 'percent': 0,
+                'phase': 'before', 'weeks': weeks}
+    if today <= t['teach_end']:
+        week = week_number(t['start'], today)
+        return {'label': f"Week {week} of {weeks}", 'percent': week / weeks * 100,
+                'phase': 'teaching', 'week': week, 'weeks': weeks}
+    if today < t['exam_start']:
+        return {'label': 'Study leave', 'percent': 100, 'phase': 'study', 'weeks': weeks}
+    if today <= t['exam_end']:
+        return {'label': 'Final exams', 'percent': 100, 'phase': 'exam', 'weeks': weeks}
+    return {'label': 'Trimester ended', 'percent': 100, 'phase': 'ended', 'weeks': weeks}

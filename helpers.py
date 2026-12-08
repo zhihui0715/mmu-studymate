@@ -11,6 +11,7 @@ from flask import g, redirect, request, url_for
 
 import game                                 # project file (W4)
 
+
 # ---------- [OWNER: Zhi Hui] login and form input ----------
 
 def login_required(view):
@@ -52,19 +53,20 @@ def redirect_back(default='dashboard.dashboard'):     # W3
         return redirect(target)
     return redirect(url_for(default))
 
+
 def week_of(day_text):                      # W4
     """'Wk 6' for a date inside the trimester, 'Study leave' / 'Exams' after teaching,
     '' if no trimester date is saved. Tan shows it on every task card in W5."""
-    start = g.user['trimester_start'] if g.get('user') else None
+    t = g.user['trimester'] if g.get('user') else None
     day = parse_date(day_text)
-    if start is None or day is None:
+    if t is None or day is None:
         return ''
-    t = game.trimester_dates(start)
-    if day < start or day > t['exam_end']:
+    if day < t['start'] or day > t['exam_end']:
         return ''
     if day <= t['teach_end']:
-        return f'Wk {game.week_number(start, day)}'
-    return 'Study leave' if day <= t['study_end'] else 'Exams'
+        return f"Wk {game.week_number(t['start'], day)}"
+    return 'Study leave' if day < t['exam_start'] else 'Exams'
+
 
 # ---------- [OWNER: Tan Yu Zhe] subject input ----------
 
@@ -92,6 +94,7 @@ def parse_hours(text, low=0.0, high=MAX_EST_HOURS):
     except ValueError:
         return None
     return round(value, 2) if math.isfinite(value) and low <= value <= high else None
+
 
 def describe_all(tasks):                    # W4
     """Adds the card fields (label, overdue, done, pw) to every task. See game.describe_task."""

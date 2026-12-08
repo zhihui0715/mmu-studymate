@@ -1,0 +1,21 @@
+{# _trimester.html - the "which week am I in" box.               [OWNER: Zhi Hui] (after W4 feedback)
+   Used by Profile and Dashboard, so both pages show the same box.
+   Import:  {% from "_trimester.html" import trimester_box with context %}
+   `tri` comes from game.trimester_status. The dates come from user.trimester (app.py). #}
+{% macro trimester_box(tri) %}
+{% set t = user.trimester %}
+<div class="now-box">
+  <div class="mu">Today is {{ g.today.strftime('%a %d %b %Y') }}. You are in</div>
+  <div class="now-big">{% if tri.week %}Week {{ tri.week }} <span class="mu">of {{ tri.weeks }}</span>{% else %}{{ tri.label }}{% endif %}</div>
+  {# week strip: one box per teaching week. past = done, now = this week #}
+  {% if tri.phase != 'before' %}
+  <div class="weekstrip" aria-label="Teaching weeks">
+    {% for w in range(1, tri.weeks + 1) %}<span class="wk{% if tri.phase != 'teaching' or w < tri.week %} past{% elif w == tri.week %} now{% endif %}">{{ w }}</span>{% endfor %}
+  </div>
+  {% endif %}
+  <div class="mu">
+    Week 1 starts {{ t.start.strftime('%a %d %b') }} · Teaching ends {{ t.teach_end.strftime('%a %d %b') }} ·
+    Exams {{ t.exam_start.strftime('%d %b') }} to {{ t.exam_end.strftime('%d %b %Y') }}
+  </div>
+</div>
+{% endmacro %}
