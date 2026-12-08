@@ -32,6 +32,11 @@ def task_score(task, today, stage=1.0):
     boost = stage if task.get('type') in HEAVY_TYPES else 1.0
     return PRIORITY_WEIGHT[task['priority']] * urgency(days_until(task['due'], today)) * task['subject_weight'] * boost
 
+def rank_tasks(tasks, today):
+    """Most important first (after W4 feedback, the order is now a fixed rule):
+    1. higher task_score   2. same score: earlier due date   3. still the same: created first (smaller id)."""
+    return sorted(tasks, key=lambda t: (-task_score(t, today), t['due'], t['id']))
+
 # ---------- [OWNER: Tan Yu Zhe] deadline labels (W4) ----------
 
 def deadline_label(task, today):

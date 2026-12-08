@@ -1,17 +1,19 @@
 {# dashboard.html - greeting and the four counters.             [OWNER: Kong Fu Sheng]
-   W3 page shell + study hours card. W4: trimester bar + today's top 3. W6 the workload bar. #}
+   W3 page shell + study hours card. W4: trimester bar + today's top 3 (after W4 feedback: same trimester box as Profile). W6 the workload bar.
+   After W4 feedback: Top 5 focus (no overdue tasks) + 3 sections with "Show all". #}
 {% extends "base.html" %}
 {% from "_macros.html" import task_row with context %}
+{% from "_trimester.html" import trimester_box with context %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 <h2>{{ greeting }}, {{ user.name }}</h2>
 <p class="sub">One task at a time is enough.</p>
 
-{# W4: short trimester bar. Full box with the week strip is on the Profile page. #}
+{# After W4 feedback: the same trimester box as Profile (templates/_trimester.html) #}
 <div class="card">
   {% if trimester %}
-  <div class="row"><b>{{ trimester.label }}</b><span class="mu">{% if trimester.term %}Term {{ trimester.term }}{% endif %}</span></div>
-  <div class="bar"><i style="width: {{ trimester.percent|round(1) }}%"></i></div>
+  <b>Trimester</b>
+  {{ trimester_box(trimester) }}
   {% else %}
   {# no date yet: a reminder that links to Profile #}
   <div class="row"><span class="mu">Set your trimester start date to see which week you are in.</span>
@@ -20,20 +22,52 @@
 </div>
 <br />
 
-{# W4: today's top 3 (routes/dashboard.py ranks them). The tick button finishes the task. #}
-<h2>Today's focus</h2>
-<p class="sub">Top 3 by deadline, priority and subject weight.</p>
-<div>
-  {% for task in top3 %}{{ task_row(task) }}{% else %}<div class="card mu">Nothing urgent. Enjoy the break.</div>{% endfor %}
+{# the four counters, right under the trimester box (moved up after W4 feedback).
+   After W4 feedback: each card is a link. Due today / Next 7 days / Overdue jump to their section below,
+   Completed opens the Completed column on the Tasks board. A card with 0 is not a link (nothing to see). #}
+{% set counters = [
+  (stats.today, 'Due today', '#today', ''),
+  (stats.upcoming, 'Upcoming', '#upcoming', ''),
+  (stats.overdue, 'Overdue', '#overdue', 'w'),
+  (stats.done, 'Completed', url_for('tasks.tasks', _anchor='col-done'), ''),
+] %}
+<div class="g4">
+  {% for count, label, href, warn in counters %}
+  {% if count %}
+  <a class="card link-card{% if warn %} warn{% endif %}" href="{{ href }}"><div class="n {{ warn }}">{{ count }}</div><div class="mu">{{ label }} ›</div></a>
+  {% else %}
+  <div class="card"><div class="n {{ warn }}">0</div><div class="mu">{{ label }}</div></div>
+  {% endif %}
+  {% endfor %}
 </div>
 <br />
 
-<div class="g4">
-  <div class="card"><div class="n">{{ stats.today }}</div><div class="mu">Due today</div></div>
-  <div class="card"><div class="n">{{ stats.week }}</div><div class="mu">Next 7 days</div></div>
-  <div class="card"><div class="n w">{{ stats.overdue }}</div><div class="mu">Needs attention</div></div>
-  <div class="card"><div class="n">{{ stats.done }}</div><div class="mu">Completed</div></div>
+{# Top 5 (routes/dashboard.py ranks them with game.rank_tasks). Overdue tasks are in their own section below.
+   The tick button finishes the task. #}
+<h2>Top 5 focus</h2>
+<p class="sub">Your 5 most important tasks due today or later, ranked by deadline, priority and subject weight.
+  Same score: earlier due date first, then the task added first. Overdue tasks are not included here, they have their own section below.</p>
+<div>
+  {% for task in top %}{{ task_row(task) }}{% else %}
+    {# empty top 5: if only overdue tasks are left, point to them instead of "enjoy the break" #}
+    <div class="card mu">{% if stats.overdue %}Nothing due today or later. Check your overdue tasks below.{% else %}Nothing urgent. Enjoy the break.{% endif %}</div>
+  {% endfor %}
 </div>
+<br />
+
+{# After W4 feedback: every open task, split into 3 sections. ?show=<key> opens one section in full. #}
+{% for sec in sections %}{% if sec.total %}
+<div class="row" id="{{ sec.key }}"><h2>{{ sec.title }} <span class="mu">{{ sec.total }}</span></h2>
+  {% if sec.total > section_size %}
+    {# _anchor = the page reloads scrolled to this section, not back at the top #}
+    {% if show == sec.key %}<a class="btn g" href="{{ url_for('dashboard.dashboard', _anchor=sec.key) }}">Show less</a>
+    {% else %}<a class="btn g" href="{{ url_for('dashboard.dashboard', show=sec.key, _anchor=sec.key) }}">Show all ({{ sec.total }})</a>{% endif %}
+  {% endif %}
+</div>
+<p class="sub">{{ sec.note }}{% if sec.total > section_size and show != sec.key %} Showing {{ section_size }} of {{ sec.total }}.{% endif %}</p>
+<div>{% for task in sec.tasks %}{{ task_row(task) }}{% endfor %}</div>
+<br />
+{% endif %}{% endfor %}
 
 {# study hours: journal hours (last 7 days) against task estimated hours (next 7 days) #}
 <div class="card">
