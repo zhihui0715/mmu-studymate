@@ -29,8 +29,6 @@ MMU_SUBJECTS = [
 
 DEFAULT_SUBJECTS = MMU_SUBJECTS     # every new account starts with all 14
 
-DEFAULT_SUBJECTS = MMU_SUBJECTS     # every new account starts with all 14
-
 # W3: the only values the task form accepts
 TASK_TYPES = ['Assignment', 'Quiz', 'Test', 'Exam', 'Presentation', 'Project', 'Study task']
 PRIORITIES = ['Low', 'Medium', 'High', 'Critical']
@@ -39,8 +37,11 @@ PRIORITIES = ['Low', 'Medium', 'High', 'Critical']
 COLUMNS = ['todo', 'prog', 'done']
 COLUMN_NAMES = {'todo': 'To do', 'prog': 'In progress', 'done': 'Completed'}
 
+
 # ---------- [OWNER: Zhi Hui] MMU trimesters (W4) ----------
 # Official dates from the MMU Academic Calendar 2026 (check the ARO site, they can change).
+# After W4 feedback these only FILL IN the Profile date boxes. The student can change any date,
+# and the typed dates are what gets saved, so an old list here never breaks the tracker.
 # win = Week of Immersion, teach = 14 teaching weeks, study = study leave, exam = final exams.
 TRIMESTERS = {
     '2610': {'label': 'Term 2610 (Mar/Apr 2026)', 'win': ('2026-04-03', '2026-04-05'),
