@@ -22,7 +22,12 @@ CREATE TABLE IF NOT EXISTS users (
     name            TEXT NOT NULL,
     email           TEXT NOT NULL UNIQUE,
     password_hash   TEXT NOT NULL,                        -- never the real password
-    course          TEXT NOT NULL DEFAULT 'Foundation in Computing and Informatics'
+    course          TEXT NOT NULL DEFAULT 'Foundation in Computing and Informatics',
+    sound_on        INTEGER NOT NULL DEFAULT 1,           -- W5: Sound button (1 = on)
+    xp              INTEGER NOT NULL DEFAULT 0,           -- W5: XP inside the current level
+    level           INTEGER NOT NULL DEFAULT 1,           -- W5
+    xp_today        INTEGER NOT NULL DEFAULT 0,           -- W5: XP earned today (daily cap)
+    xp_today_date   TEXT NOT NULL DEFAULT ''              -- W5: the day xp_today belongs to
 );
 
 -- ===== [OWNER: Tan Yu Zhe] subjects and tasks =====
