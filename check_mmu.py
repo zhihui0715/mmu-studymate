@@ -121,4 +121,14 @@ assert game.check_trimester(dict(t, teach_end=date(2026, 11, 1))) == 'Teaching m
 assert game.check_trimester(dict(t, exam_start=date(2027, 2, 1))) == 'Exams must start after teaching ends.'
 assert game.check_trimester(dict(t, exam_end=date(2027, 2, 17))) == 'Exams cannot end before they start.'
 
+
+# ---------- [OWNER: Kong Fu Sheng] exam-period weighting (W5) ----------
+# t = the Term 2630 dates above: teaching ends 14 Feb, exams 18 Feb to 7 Mar
+assert game.stage_multiplier(None, TODAY) == 1.0                  # no dates saved
+assert game.stage_multiplier(t, date(2026, 12, 8)) == 1.0         # normal week
+assert game.stage_multiplier(t, date(2027, 1, 25)) == 1.2         # last 3 teaching weeks
+assert game.stage_multiplier(t, date(2027, 2, 16)) == 1.5         # study leave
+assert game.stage_multiplier(t, date(2027, 3, 7)) == 1.5          # last exam day
+assert game.stage_multiplier(t, date(2027, 3, 8)) == 1.0          # trimester over
+
 print('check_mmu.py: all checks passed')
