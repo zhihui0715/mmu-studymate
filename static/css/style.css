@@ -368,6 +368,11 @@ h2 {
   font-weight: 800;
 }
 
+.td {                               /* after W4 feedback: "Due today · Needs attention" in amber */
+  color: #e09400;
+  font-weight: 800;
+}
+
 .del {
   background: none;
   border: 0;
@@ -520,7 +525,8 @@ a {
    These rules remove the default underline so they look like buttons. */
 
 a.tab,
-a.btn {
+a.btn,
+a.chip {
   text-decoration: none;
   display: inline-block;
 }
@@ -850,7 +856,7 @@ a.land-logo {
 }
 
 .n.w {
-  color: var(--dg);                 /* "Needs attention" number in the warning colour */
+  color: var(--dg);                 /* "Overdue" number in the warning colour */
 }
 
 /* one task as a row: name on the left, priority and buttons on the right */
@@ -1028,4 +1034,47 @@ a.land-logo {
   min-height: 20px;
   margin: 6px 0;
   color: var(--at);
+}
+
+
+/* ===== [OWNER: Zhi Hui] after W4 feedback: trimester chip in the top bar ===== */
+/* A small accent pill with a dot. It links to Profile, so it lifts a little on hover (no underline). */
+a.tri-chip {                        /* "a." so it wins over the a.chip rule above */
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--at);
+  background: color-mix(in srgb, var(--accent) 14%, var(--sf));
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--ln));
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+a.tri-chip i {                       /* the dot */
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+a.tri-chip:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+
+/* ===== [OWNER: Kong Fu Sheng] after W4 feedback: clickable counter cards ===== */
+a.link-card {                       /* each counter jumps to its section (or the Completed column) */
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+a.link-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+a.link-card.warn:hover {
+  border-color: var(--dg);          /* Overdue: red border */
 }
