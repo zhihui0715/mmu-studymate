@@ -277,12 +277,15 @@ def update_task(user_id, task_id, fields):
     db.commit()
 
 
-def set_task_status(user_id, task_id, status, finished_on=''):      # W4: kanban moves
+def set_task_status(user_id, task_id, status, finished_on='', xp_given=None):   # W4: kanban moves
     """Moves a task to 'todo' / 'prog' / 'done'. finished_on is only filled for 'done',
-    so moving a card back out of Completed clears the date again."""
+    so moving a card back out of Completed clears the date again.
+    W5: xp_given=1 marks the task's XP as paid (None = leave it as it is)."""
     db = get_db()
     db.execute('UPDATE tasks SET status = ?, finished_on = ?, updated_at = ? WHERE id = ? AND user_id = ?',
                (status, finished_on, _now(), task_id, user_id))
+    if xp_given is not None:
+        db.execute('UPDATE tasks SET xp_given = ? WHERE id = ? AND user_id = ?', (xp_given, task_id, user_id))
     db.commit()
 
 

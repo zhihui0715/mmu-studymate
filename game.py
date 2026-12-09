@@ -124,3 +124,4 @@ def trimester_status(t, today):
     if today <= t['exam_end']:
         return {'label': 'Final exams', 'percent': 100, 'phase': 'exam', 'weeks': weeks}
     return {'label': 'Trimester ended', 'percent': 100, 'phase': 'ended', 'weeks': weeks}
+
