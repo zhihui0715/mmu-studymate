@@ -3,6 +3,7 @@
 Each member adds checks in their own section.
 W2: Kong's urgency and task_score. W4: Kong's top 3 order, Tan's deadline labels, Zhi Hui's trimester.
 After W4 feedback: Kong's tie rule + no overdue in top 5, Tan's time labels, Zhi Hui's 4 typed dates.
+W5: Kong's stage_multiplier, Zhi Hui's daily XP cap and XP paid once.
 """
 from datetime import date
 
@@ -122,6 +123,16 @@ assert game.check_trimester(dict(t, exam_start=date(2027, 2, 1))) == 'Exams must
 assert game.check_trimester(dict(t, exam_end=date(2027, 2, 17))) == 'Exams cannot end before they start.'
 
 
+# ---------- [OWNER: Kong Fu Sheng] exam-period weighting (W5) ----------
+# t = the Term 2630 dates above: teaching ends 14 Feb, exams 18 Feb to 7 Mar
+assert game.stage_multiplier(None, TODAY) == 1.0                  # no dates saved
+assert game.stage_multiplier(t, date(2026, 12, 8)) == 1.0         # normal week
+assert game.stage_multiplier(t, date(2027, 1, 25)) == 1.2         # last 3 teaching weeks
+assert game.stage_multiplier(t, date(2027, 2, 16)) == 1.5         # study leave
+assert game.stage_multiplier(t, date(2027, 3, 7)) == 1.5          # last exam day
+assert game.stage_multiplier(t, date(2027, 3, 8)) == 1.0          # trimester over
+
+
 # ---------- [OWNER: Zhi Hui] XP, daily cap and levels (W5) ----------
 DAY = date(2026, 12, 8)
 student = {'xp': 0, 'level': 1, 'xp_today': 0, 'xp_today_date': ''}
@@ -139,6 +150,5 @@ task = {'priority': 'High', 'type': 'Assignment', 'xp_given': 0}
 assert game.complete_task(fresh, task, (), DAY)['given'] == 40
 assert game.complete_task(fresh, dict(task, xp_given=1), (), DAY)['given'] == 0   # moved back and done again
 assert fresh['xp'] == 40
-
 
 print('check_mmu.py: all checks passed')
