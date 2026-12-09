@@ -1,5 +1,6 @@
 {# base.html - the layout every page extends.                   [OWNER: Tan Yu Zhe]
    W2 version: only links to pages that exist (Subjects, Journal) + Log out.
+   W5 (Zhi Hui's lines): Sound button, fireworks request on <body>, level card in the right column.
    Logged out: pages fill "auth" (welcome, login, sign up). Logged in: menu + pages fill "content". #}
 <!doctype html>
 <html lang="en">
@@ -11,7 +12,8 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
   </head>
-  <body>
+  {# W5: data-sound / data-bursts / data-chime are read by static/js/effects.js #}
+  <body data-sound="{{ 1 if user and user.sound_on else 0 }}"{% if fx %} data-bursts="{{ fx.bursts }}" data-chime="{{ 1 if fx.chime else 0 }}"{% endif %}>
     {% if user %}
     <div class="app">
       {# top bar #}
@@ -21,6 +23,11 @@
           {# after W4 feedback: trimester week replaces the old "Semester 1" label; links to Profile #}
           {% if trimester_now %}<a class="chip tri-chip" href="{{ url_for('account.profile') }}" title="Trimester dates (Profile)"><i></i>{{ trimester_now.label }}</a>{% endif %}
           <span class="mu chip">{{ user.name }}</span>
+          {# W5: Sound on/off (account.toggle_sound) #}
+          <form method="post" action="{{ url_for('account.toggle_sound') }}">
+            <input type="hidden" name="next" value="{{ request.full_path }}" />
+            <button class="ico">Sound: {{ 'on' if user.sound_on else 'off' }}</button>
+          </form>
           <form method="post" action="{{ url_for('account.logout') }}"><button class="ico">Log out</button></form>
         </div>
       </header>
@@ -36,8 +43,24 @@
         {# page area #}
         <main>{% block content %}{% endblock %}</main>
 
-        {# right column: empty until the level card (Rewards, W6) #}
-        <aside class="rail"></aside>
+        {# right column: level card (W5). W6 adds the streak and badges. #}
+        <aside class="rail" aria-label="Your level">
+          <section class="card level-card">
+            <div>
+              <div class="lc-kicker">Your level</div>
+              <div class="lc-level">Level {{ user.level }}</div>
+            </div>
+            <div class="lc-xp">
+              <div class="lc-line"><span>XP</span><b>{{ user.xp }} / {{ user.xp_needed }}</b></div>
+              <div class="bar" role="progressbar" aria-label="XP to next level" aria-valuemin="0"
+                   aria-valuemax="{{ user.xp_needed }}" aria-valuenow="{{ user.xp }}"><i style="width: {{ user.xp_pct|round(1) }}%"></i></div>
+              <div class="lc-note">{{ user.xp_needed - user.xp }} XP to level {{ user.level + 1 }}</div>
+            </div>
+            <div class="lc-stats">
+              <div class="lc-stat"><b>{{ user.xp_today }}<small> / {{ daily_cap }}</small></b><span>XP today</span></div>
+            </div>
+          </section>
+        </aside>
       </div>
     </div>
     {% else %}
