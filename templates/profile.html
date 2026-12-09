@@ -1,6 +1,7 @@
 {# profile.html - edit profile, trimester date, change password.   [OWNER: Zhi Hui]
    W3: profile + password forms. W4: the Trimester card ("Week N of 14", week strip) + static/js/trimester.js.
-   After W4 feedback: 4 date boxes instead of 1, Semester dropdown removed. #}
+   After W4 feedback: 4 date boxes instead of 1, Semester dropdown removed.
+   W5: Delete account card at the bottom. #}
 {% extends "base.html" %}
 {% from "_trimester.html" import trimester_box with context %}
 {% block title %}Profile{% endblock %}
@@ -53,6 +54,16 @@
   <label class="fl">Confirm new password<span class="pw"><input name="new2" type="password" placeholder="Type it again" autocomplete="new-password" /></span></label>
   <div class="err" role="alert">{{ password_error }}</div>
   <button class="btn wide">Update password</button>
+</form>
+
+{# ===== W5: delete account. confirm() asks once more in the browser, the password is checked in Python ===== #}
+<form class="card" method="post" action="{{ url_for('account.delete_account') }}" novalidate
+      onsubmit="return confirm('Delete your account and all your data? This cannot be undone.')">
+  <b>Delete account</b>
+  <p class="mu">Deletes your account with all your subjects, tasks, journal, trimester dates and XP. This cannot be undone.</p>
+  <label class="fl">Current password<span class="pw"><input name="password" type="password" autocomplete="current-password" /></span></label>
+  <div class="err" role="alert">{{ delete_error }}</div>
+  <button class="btn wide danger">Delete my account</button>
 </form>
 {% endblock %}
 

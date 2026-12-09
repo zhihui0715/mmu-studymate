@@ -3,6 +3,7 @@
 Each member adds checks in their own section.
 W2: Kong's urgency and task_score. W4: Kong's top 3 order, Tan's deadline labels, Zhi Hui's trimester.
 After W4 feedback: Kong's tie rule + no overdue in top 5, Tan's time labels, Zhi Hui's 4 typed dates.
+W5: Kong's stage_multiplier, Zhi Hui's daily XP cap and XP paid once.
 """
 from datetime import date
 
@@ -130,5 +131,24 @@ assert game.stage_multiplier(t, date(2027, 1, 25)) == 1.2         # last 3 teach
 assert game.stage_multiplier(t, date(2027, 2, 16)) == 1.5         # study leave
 assert game.stage_multiplier(t, date(2027, 3, 7)) == 1.5          # last exam day
 assert game.stage_multiplier(t, date(2027, 3, 8)) == 1.0          # trimester over
+
+
+# ---------- [OWNER: Zhi Hui] XP, daily cap and levels (W5) ----------
+DAY = date(2026, 12, 8)
+student = {'xp': 0, 'level': 1, 'xp_today': 0, 'xp_today_date': ''}
+assert game.gain_xp(student, 60, DAY) == {'given': 60, 'leveled_up': False}
+assert game.gain_xp(student, 60, DAY) == {'given': 60, 'leveled_up': True}    # 120 XP: level 2, 20 left
+assert student['level'] == 2 and student['xp'] == 20 and student['xp_today'] == 120
+assert game.gain_xp(student, 60, DAY)['given'] == 30                         # stops at the cap of 150
+assert game.gain_xp(student, 60, DAY)['given'] == 0
+assert student['xp_today'] == game.DAILY_XP_CAP
+assert game.gain_xp(student, 60, date(2026, 12, 9))['given'] == 60           # next day: cap starts again
+
+# A High task pays 3 x 10 + 10 = 40 XP, but only the first time
+fresh = {'xp': 0, 'level': 1, 'xp_today': 0, 'xp_today_date': ''}
+task = {'priority': 'High', 'type': 'Assignment', 'xp_given': 0}
+assert game.complete_task(fresh, task, (), DAY)['given'] == 40
+assert game.complete_task(fresh, dict(task, xp_given=1), (), DAY)['given'] == 0   # moved back and done again
+assert fresh['xp'] == 40
 
 print('check_mmu.py: all checks passed')

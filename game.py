@@ -136,3 +136,52 @@ def trimester_status(t, today):
         return {'label': 'Final exams', 'percent': 100, 'phase': 'exam', 'weeks': weeks}
     return {'label': 'Trimester ended', 'percent': 100, 'phase': 'ended', 'weeks': weeks}
 
+
+# ---------- [OWNER: Zhi Hui] XP and levels (W5) ----------
+
+DAILY_XP_CAP = 150                          # the most XP a student can earn in one day
+JOURNAL_XP = 10                             # XP for the day's journal entry (paid from W7)
+
+
+def xp_needed(level):
+    """XP needed to finish a level: 100 for level 1, 200 for level 2 ..."""
+    return 100 * level
+
+
+def gain_xp(user, amount, today):
+    """Adds XP to `user` (a dict), applies the DAILY CAP and handles level-ups.
+    Returns {'given': XP really added, 'leveled_up': True/False}. The caller saves `user`."""
+    if user['xp_today_date'] != today.isoformat():   # a new day: the cap starts again
+        user['xp_today'] = 0
+        user['xp_today_date'] = today.isoformat()
+
+    given = min(amount, max(0, DAILY_XP_CAP - user['xp_today']))
+    user['xp_today'] += given
+    user['xp'] += given
+
+    leveled_up = False
+    while user['xp'] >= xp_needed(user['level']):   # enough XP: next level, keep the rest
+        user['xp'] -= xp_needed(user['level'])
+        user['level'] += 1
+        leveled_up = True
+    return {'given': given, 'leveled_up': leveled_up}
+
+
+def complete_task(user, task, earned_badges, today):
+    """Reward rules for finishing a task (agreed with Tan). Changes `user` but does not save it.
+    XP is paid only the first time (task['xp_given']), so moving a card back and forth cannot farm XP.
+    Priority x 10 XP, plus 10 for anything that is not a 'Study task'.
+    W5: XP and levels only. W6 adds the streak and badges (earned_badges is used then)."""
+    if task['xp_given']:
+        return {'message': 'Back in Completed. No extra XP for the same task.',
+                'given': 0, 'bursts': 0, 'first_time': False}
+    bonus = 0 if task['type'] == 'Study task' else 10
+    result = gain_xp(user, PRIORITY_WEIGHT[task['priority']] * 10 + bonus, today)
+    if result['leveled_up']:
+        message = f"Level up! You reached level {user['level']}"
+    elif result['given'] < 1:
+        message = 'Task completed. Daily XP cap reached, rest is part of studying.'
+    else:
+        message = f"Task completed. +{result['given']} XP"
+    return {'message': message, 'given': result['given'],
+            'bursts': 4 if result['leveled_up'] else 2, 'first_time': True}

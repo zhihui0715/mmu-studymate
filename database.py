@@ -22,7 +22,12 @@ CREATE TABLE IF NOT EXISTS users (
     name            TEXT NOT NULL,
     email           TEXT NOT NULL UNIQUE,
     password_hash   TEXT NOT NULL,                        -- never the real password
-    course          TEXT NOT NULL DEFAULT 'Foundation in Computing and Informatics'
+    course          TEXT NOT NULL DEFAULT 'Foundation in Computing and Informatics',
+    sound_on        INTEGER NOT NULL DEFAULT 1,           -- W5: Sound button (1 = on)
+    xp              INTEGER NOT NULL DEFAULT 0,           -- W5: XP inside the current level
+    level           INTEGER NOT NULL DEFAULT 1,           -- W5
+    xp_today        INTEGER NOT NULL DEFAULT 0,           -- W5: XP earned today (daily cap)
+    xp_today_date   TEXT NOT NULL DEFAULT ''              -- W5: the day xp_today belongs to
 );
 
 -- ===== [OWNER: Tan Yu Zhe] subjects and tasks =====
@@ -61,6 +66,15 @@ CREATE TABLE IF NOT EXISTS trimester_dates (
     teach_end   TEXT NOT NULL,                            -- last day of teaching, e.g. 2027-02-14
     exam_start  TEXT NOT NULL,                            -- first day of final exams
     exam_end    TEXT NOT NULL                             -- last day of final exams
+);
+
+-- ===== [OWNER: Zhi Hui] XP log (W5) =====
+-- One row per student per day they earned XP. The weekly friends leaderboard (W8) adds these up.
+CREATE TABLE IF NOT EXISTS xp_log (
+    user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    day      TEXT NOT NULL,
+    xp       INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, day)
 );
 
 -- ===== [OWNER: Kong Fu Sheng] journal =====
@@ -162,6 +176,35 @@ def set_password_hash(user_id, password_hash):                  # W3: only the h
     db.execute('UPDATE users SET password_hash = ? WHERE id = ?', (password_hash, user_id))
     db.commit()
 
+# W5: the only columns these two functions may change. Fixed lists keep column names out of user input.
+SETTING_COLUMNS = {'sound_on'}
+PROGRESS_COLUMNS = ['xp', 'level', 'xp_today', 'xp_today_date']
+
+
+def update_setting(user_id, column, value):                     # W5: the Sound button
+    if column not in SETTING_COLUMNS:
+        raise ValueError(f'Not a setting: {column}')
+    db = get_db()
+    db.execute(f'UPDATE users SET {column} = ? WHERE id = ?', (value, user_id))   # column comes from the list
+    db.commit()
+
+
+def save_progress(user):                                        # W5
+    """Saves the XP and level fields of a user dict (after game.gain_xp changed them)."""
+    assignments = ', '.join(f'{column} = ?' for column in PROGRESS_COLUMNS)
+    values = [user[column] for column in PROGRESS_COLUMNS]
+    db = get_db()
+    db.execute(f'UPDATE users SET {assignments} WHERE id = ?', (*values, user['id']))
+    db.commit()
+
+
+def delete_user(user_id):                                       # W5: Delete account
+    """Deletes the account. ON DELETE CASCADE also deletes its subjects, tasks, journal,
+    trimester dates and XP log (it works because get_db() turns on PRAGMA foreign_keys)."""
+    db = get_db()
+    db.execute('DELETE FROM users WHERE id = ?', (user_id,))
+    db.commit()
+
 
 # ---------- [OWNER: Zhi Hui] trimester (W4, changed after W4 feedback) ----------
 
@@ -191,7 +234,18 @@ def clear_trimester_dates(user_id):
     db.execute('DELETE FROM trimester_dates WHERE user_id = ?', (user_id,))
     db.commit()
 
+# ---------- [OWNER: Zhi Hui] XP log (W5) ----------
 
+def log_xp(user_id, day, amount):
+    """Adds `amount` to the student's XP for `day`. Amount 0 still marks the day as active."""
+    db = get_db()
+    db.execute(
+        'INSERT INTO xp_log (user_id, day, xp) VALUES (?, ?, ?) '
+        'ON CONFLICT(user_id, day) DO UPDATE SET xp = xp + excluded.xp',
+        (user_id, day, amount),
+    )
+    db.commit()
+    
 # ---------- [OWNER: Tan Yu Zhe] subjects ----------
 
 def list_subjects(user_id):

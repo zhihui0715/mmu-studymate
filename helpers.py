@@ -7,7 +7,7 @@ import re                                   # built-in: pattern matching
 from datetime import date                   # built-in: dates
 from functools import wraps                 # built-in: keeps a function's name when wrapping it
 
-from flask import g, redirect, request, url_for
+from flask import g, redirect, request, session, url_for
 
 import game                                 # project file (W4)
 
@@ -22,6 +22,12 @@ def login_required(view):
             return redirect(url_for('account.login'))
         return view(*args, **kwargs)
     return wrapped
+
+
+def reward_effects(bursts, chime=True):                       # W5
+    """Asks for fireworks (and the chime) on the NEXT page that loads. Python cannot play a sound,
+    so we leave a note in the session; base.html reads it once and static/js/effects.js plays it."""
+    session['fx'] = {'bursts': bursts, 'chime': chime}
 
 
 def is_valid_email(email):
