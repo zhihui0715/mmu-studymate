@@ -2,9 +2,8 @@
 
 Shared file: each member edits ONLY their own marked section.
 """
-from datetime import date, datetime            # built-in: dates
+from datetime import date, datetime         # built-in: dates, date + time
 
-from data import TRIMESTERS                 # project file (W4, Zhi Hui)
 
 # ---------- [OWNER: Kong Fu Sheng] task scoring ----------
 # task_score = priority weight x urgency x subject weight   (proposal formula)
@@ -32,10 +31,12 @@ def task_score(task, today, stage=1.0):
     boost = stage if task.get('type') in HEAVY_TYPES else 1.0
     return PRIORITY_WEIGHT[task['priority']] * urgency(days_until(task['due'], today)) * task['subject_weight'] * boost
 
+
 def rank_tasks(tasks, today):
     """Most important first (after W4 feedback, the order is now a fixed rule):
     1. higher task_score   2. same score: earlier due date   3. still the same: created first (smaller id)."""
     return sorted(tasks, key=lambda t: (-task_score(t, today), t['due'], t['id']))
+
 
 # ---------- [OWNER: Tan Yu Zhe] deadline labels (W4) ----------
 
@@ -75,6 +76,7 @@ def describe_task(task, today):
         'created': time_label(task.get('created_at', '')),
         'updated': time_label(task.get('updated_at', '')) if task.get('updated_at') != task.get('created_at') else '',
     }
+
 
 # ---------- [OWNER: Zhi Hui] MMU trimester (W4, changed after W4 feedback) ----------
 # The student types 4 dates on Profile, so nothing here goes out of date when MMU changes its calendar.
