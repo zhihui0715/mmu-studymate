@@ -1,6 +1,7 @@
 {# tasks.html - the kanban board with add, edit, delete.          [OWNER: Tan Yu Zhe]
    W3: form + plain list. W4: three columns (To do / In progress / Completed), deadline labels,
-   ◀ ▶ buttons and drag and drop (static/js/dragdrop.js). W5 adds the filter bar. #}
+   ◀ ▶ buttons and drag and drop (static/js/dragdrop.js). W5 adds the filter bar.
+   After W4 feedback: each card shows when it was created and last updated. #}
 {% extends "base.html" %}
 {% from "_macros.html" import next_field with context %}
 {% block title %}Tasks{% endblock %}
@@ -13,8 +14,9 @@
   <div class="mu"><span class="dot" style="background: {{ task.subject_color }}"></span>{{ task.subject_code }} · {{ task.type }} · {{ task.priority }}{% if task.est_hours %} · est {{ '%g'|format(task.est_hours) }} h{% endif %}</div>
   {% if task.description %}<div class="ds">{{ task.description }}</div>{% endif %}
   {# deadline label from game.deadline_label; done cards show the day they were finished #}
-  <div class="mu"><span class="{{ 'od' if task.overdue }}">{{ ('Done ' ~ task.finished_on) if task.done and task.finished_on else task.label }}</span> · due {{ task.due }}</div>
-  {% if task.overdue %}<div class="od">This one needs you.</div>{% endif %}
+  <div class="mu"><span class="{{ 'od' if task.overdue else 'td' if task.today }}">{{ ('Done ' ~ task.finished_on) if task.done and task.finished_on else task.label }}</span> · due {{ task.due }}</div>
+  {# after W4 feedback: when the card was made and last changed #}
+  {% if task.created %}<div class="mu">Created {{ task.created }}{% if task.updated %} · Updated {{ task.updated }}{% endif %}</div>{% endif %}
   <div class="ac row" style="margin-top: 6px">
     <span>
       <form method="post" action="{{ url_for('tasks.task_move', task_id=task.id) }}" style="display: inline">
@@ -71,7 +73,7 @@
 <!-- the 3 columns. data-col = the status a drop saves; data-move-url is read by dragdrop.js -->
 <div class="kb" id="kb" data-move-url="{{ url_for('tasks.task_move', task_id=0) }}">
   {% for column in columns %}
-  <div class="col{% if column == 'done' %} d{% endif %}" data-col="{{ column }}">
+  <div class="col{% if column == 'done' %} d{% endif %}" id="col-{{ column }}" data-col="{{ column }}">
     <h3>{{ column_names[column] }} <span class="mu">{{ board[column]|length }}</span></h3>
     {% for task in board[column] %}{{ kanban_card(task) }}{% else %}<div class="mu">Drop cards here</div>{% endfor %}
   </div>
