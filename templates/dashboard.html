@@ -1,6 +1,7 @@
 {# dashboard.html - greeting and the four counters.             [OWNER: Kong Fu Sheng]
    W3 page shell + study hours card. W4: trimester bar + today's top 3 (after W4 feedback: same trimester box as Profile). W6 the workload bar.
-   After W4 feedback: Top 5 focus (no overdue tasks) + 3 sections with "Show all". #}
+   After W4 feedback: Top 5 focus (no overdue tasks) + 3 sections with "Show all".
+   W5: exam-period note under Top 5, journal reminder. #}
 {% extends "base.html" %}
 {% from "_macros.html" import task_row with context %}
 {% from "_trimester.html" import trimester_box with context %}
@@ -42,11 +43,22 @@
 </div>
 <br />
 
+{# W5: journal reminder (hidden once today's summary is saved) #}
+{% if show_journal_reminder %}
+<div class="card row">
+  <div><b>How was your day?</b><div class="mu">You have not written today's journal yet.</div></div>
+  <a class="btn" href="{{ url_for('journal.journal') }}">Open journal</a>
+</div>
+<br />
+{% endif %}
+
 {# Top 5 (routes/dashboard.py ranks them with game.rank_tasks). Overdue tasks are in their own section below.
    The tick button finishes the task. #}
 <h2>Top 5 focus</h2>
 <p class="sub">Your 5 most important tasks due today or later, ranked by deadline, priority and subject weight.
-  Same score: earlier due date first, then the task added first. Overdue tasks are not included here, they have their own section below.</p>
+  Same score: earlier due date first, then the task added first. Overdue tasks are not included here, they have their own section below.
+  {# W5: stage from game.stage_multiplier #}
+  {% if stage == 1.5 %}Study leave and exams: exams, tests and projects count 1.5x.{% elif stage > 1 %}Last 3 weeks of teaching: exams, tests and projects count 1.2x.{% endif %}</p>
 <div>
   {% for task in top %}{{ task_row(task) }}{% else %}
     {# empty top 5: if only overdue tasks are left, point to them instead of "enjoy the break" #}

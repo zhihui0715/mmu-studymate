@@ -7,7 +7,8 @@ W4: today's top 3 tasks, ranked by game.task_score (priority x urgency x subject
 After W4 feedback: Top 5 focus (overdue tasks left out), then 3 sections (Overdue,
     Due today, Upcoming). Each section shows 5 tasks and a "Show all" link (?show=overdue).
     Ties are broken by a fixed rule: see game.rank_tasks.
-Later: weekly workload (W6), journal reminder.
+W5: exam-period weighting (game.stage_multiplier) and a reminder when today's journal is missing.
+Later: weekly workload (W6).
 This page only READS data, it never changes it.
 """
 from datetime import datetime, timedelta         # built-in: the current hour, day maths
@@ -46,7 +47,8 @@ def dashboard():
     }
 
     # After W4 feedback: rank once, then split. Overdue tasks get their own section, not the top 5.
-    ranked = game.rank_tasks(open_tasks, g.today)
+    stage = game.stage_multiplier(g.user['trimester'], g.today)   # W5: exams count more near the end
+    ranked = game.rank_tasks(open_tasks, g.today, stage)
     top = [t for t in ranked if days(t) >= 0][:TOP_N]
     show = request.args.get('show', '')          # which section is opened with "Show all"
     sections = []
@@ -64,5 +66,6 @@ def dashboard():
     hour = datetime.now().hour
     greeting = 'Good morning' if hour < 12 else 'Good afternoon' if hour < 18 else 'Good evening'
     return render_template('dashboard.html', greeting=greeting, stats=stats, hours=hours,
-                           top=top, sections=sections, show=show, section_size=SECTION_SIZE,
+                           top=top, sections=sections, show=show, section_size=SECTION_SIZE, stage=stage,
+                           show_journal_reminder=not database.has_journal_entry(g.user['id'], g.today.isoformat()),
                            trimester=game.trimester_status(g.user['trimester'], g.today))   # W4: None if no dates saved
