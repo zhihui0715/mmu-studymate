@@ -1,7 +1,8 @@
 {# tasks.html - the kanban board with add, edit, delete.          [OWNER: Tan Yu Zhe]
    W3: form + plain list. W4: three columns (To do / In progress / Completed), deadline labels,
    ◀ ▶ buttons and drag and drop (static/js/dragdrop.js). W5 adds the filter bar.
-   After W4 feedback: each card shows when it was created and last updated. #}
+   After W4 feedback: each card shows when it was created and last updated.
+   W5: filter bar (search, subject, priority, type, status) and the trimester week tag on every card. #}
 {% extends "base.html" %}
 {% from "_macros.html" import next_field with context %}
 {% block title %}Tasks{% endblock %}
@@ -14,7 +15,7 @@
   <div class="mu"><span class="dot" style="background: {{ task.subject_color }}"></span>{{ task.subject_code }} · {{ task.type }} · {{ task.priority }}{% if task.est_hours %} · est {{ '%g'|format(task.est_hours) }} h{% endif %}</div>
   {% if task.description %}<div class="ds">{{ task.description }}</div>{% endif %}
   {# deadline label from game.deadline_label; done cards show the day they were finished #}
-  <div class="mu"><span class="{{ 'od' if task.overdue else 'td' if task.today }}">{{ ('Done ' ~ task.finished_on) if task.done and task.finished_on else task.label }}</span> · due {{ task.due }}</div>
+  <div class="mu"><span class="{{ 'od' if task.overdue else 'td' if task.today }}">{{ ('Done ' ~ task.finished_on) if task.done and task.finished_on else task.label }}</span> · due {{ task.due }}{% if week_of(task.due) %} ({{ week_of(task.due) }}){% endif %}</div>
   {# after W4 feedback: when the card was made and last changed #}
   {% if task.created %}<div class="mu">Created {{ task.created }}{% if task.updated %} · Updated {{ task.updated }}{% endif %}</div>{% endif %}
   <div class="ac row" style="margin-top: 6px">
@@ -69,6 +70,31 @@
   <button class="btn">Save task</button>
 </form>
 {% endif %}
+
+<!-- W5 filter bar: a normal GET form, so the filters live in the address (/tasks?priority=High) -->
+<form class="flt" method="get" action="{{ url_for('tasks.tasks') }}">
+  <input name="q" value="{{ filters.q }}" placeholder="Search name or description" aria-label="Search" />
+  <select name="subject" aria-label="Subject">
+    <option value="">All subjects</option>
+    {% for s in subjects %}<option value="{{ s.id }}"{% if filters.subject == s.id|string %} selected{% endif %}>{{ s.code }}</option>{% endfor %}
+  </select>
+  <select name="priority" aria-label="Priority">
+    <option value="">Any priority</option>
+    {% for p in priorities %}<option{% if filters.priority == p %} selected{% endif %}>{{ p }}</option>{% endfor %}
+  </select>
+  <select name="type" aria-label="Type">
+    <option value="">Any type</option>
+    {% for t in task_types %}<option{% if filters.type == t %} selected{% endif %}>{{ t }}</option>{% endfor %}
+  </select>
+  <select name="status" aria-label="Status">
+    <option value="">Any status</option>
+    {% for c in columns %}<option value="{{ c }}"{% if filters.status == c %} selected{% endif %}>{{ column_names[c] }}</option>{% endfor %}
+  </select>
+  <div class="row" style="grid-column: 1 / -1; justify-content: flex-start">
+    <button class="btn g">Apply filters</button>
+    <a href="{{ url_for('tasks.tasks') }}">Clear</a>
+  </div>
+</form>
 
 <!-- the 3 columns. data-col = the status a drop saves; data-move-url is read by dragdrop.js -->
 <div class="kb" id="kb" data-move-url="{{ url_for('tasks.task_move', task_id=0) }}">
