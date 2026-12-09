@@ -1,6 +1,9 @@
 {# profile.html - edit profile, trimester date, change password.   [OWNER: Zhi Hui]
-   W3: profile + password forms. W4: the Trimester card (week 1 date, "Week N of 14", week strip) + static/js/trimester.js. #}
+   W3: profile + password forms. W4: the Trimester card ("Week N of 14", week strip) + static/js/trimester.js.
+   After W4 feedback: 4 date boxes instead of 1, Semester dropdown removed.
+   W5: Delete account card at the bottom. #}
 {% extends "base.html" %}
+{% from "_trimester.html" import trimester_box with context %}
 {% block title %}Profile{% endblock %}
 {% block content %}
 <h2>Profile</h2>
@@ -10,55 +13,38 @@
   <label class="fl">Full name<input name="name" maxlength="60" value="{{ values.name }}" /></label>
   <label class="fl">Email<input name="email" type="email" maxlength="254" value="{{ values.email }}" /></label>
   <label class="fl">Course<input name="course" maxlength="120" value="{{ values.course }}" /></label>
-  <label class="fl">Semester
-    <select name="semester">
-      {% for s in semesters %}<option{% if s == values.semester %} selected{% endif %}>{{ s }}</option>{% endfor %}
-    </select>
-  </label>
   <div class="err" role="alert">{{ profile_error }}</div>
   <button class="btn wide">Save profile</button>
 </form>
 
-{# ===== W4: trimester card ===== #}
+{# ===== W4: trimester card (4 dates after W4 feedback) ===== #}
 <form class="card" method="post" action="{{ url_for('account.trimester_save') }}" novalidate>
   <b>Trimester</b>
 
-  {# where today is (tri comes from game.trimester_status) #}
+  {# where today is: same box as the Dashboard (templates/_trimester.html) #}
   {% if tri %}
-  <div class="now-box">
-    <div class="mu">Today is {{ today.strftime('%a %d %b %Y') }}. You are in</div>
-    <div class="now-big">{% if tri.week %}Week {{ tri.week }} <span class="mu">of {{ tri.weeks }}</span>{% else %}{{ tri.label }}{% endif %}</div>
-    {# week strip: one box per teaching week. past = done, now = this week #}
-    {% if tri.weeks %}
-    <div class="weekstrip" aria-label="Teaching weeks">
-      {% for w in range(1, tri.weeks + 1) %}<span class="wk{% if w < tri.week %} past{% elif w == tri.week %} now{% endif %}">{{ w }}</span>{% endfor %}
-    </div>
-    {% elif tri.phase in ('study', 'exam', 'ended') %}
-    <div class="weekstrip" aria-label="Teaching weeks">
-      {% for w in range(1, tri_dates.weeks + 1) %}<span class="wk past">{{ w }}</span>{% endfor %}
-    </div>
-    {% endif %}
-    <div class="mu">
-      Week 1 started {{ tri_start.strftime('%a %d %b') }} · Teaching ends {{ tri_dates.teach_end.strftime('%a %d %b') }} ·
-      Study leave ends {{ tri_dates.study_end.strftime('%a %d %b') }} · Exams end {{ tri_dates.exam_end.strftime('%a %d %b %Y') }}
-    </div>
-  </div>
+  {{ trimester_box(tri) }}
   {% else %}
-  <div class="now-box"><div class="mu">No start date saved yet. Pick a term or enter a date below.</div></div>
+  <div class="now-box"><div class="mu">No dates saved yet. Enter your trimester dates below.</div></div>
   {% endif %}
 
-  <label class="fl">MMU term
-    <select name="term" id="term-pick">
-      <option value="">Custom date</option>
-      {% for code, term in terms.items() %}<option value="{{ code }}" data-start="{{ term.teach[0] }}"{% if code == current_term %} selected{% endif %}>{{ term.label }}</option>{% endfor %}
+  {# picking a term only fills in the 4 boxes (trimester.js). The boxes are what gets saved. #}
+  <label class="fl">Fill in from an MMU term (optional)
+    <select id="term-pick">
+      <option value="">Choose a term</option>
+      {% for code, term in terms.items() %}<option data-start="{{ term.teach[0] }}" data-teach_end="{{ term.teach[1] }}" data-exam_start="{{ term.exam[0] }}" data-exam_end="{{ term.exam[1] }}">{{ term.label }}</option>{% endfor %}
     </select>
   </label>
-  <label class="fl">Date Week 1 starts (first day of teaching)
-    <input name="start" id="term-start" type="date" data-today="{{ today.isoformat() }}" value="{{ tri_start.isoformat() if tri_start else '' }}" />
-  </label>
+  <div class="g4" style="text-align: left">
+    <label class="fl">Week 1 starts<input name="start" id="term-start" type="date" data-today="{{ today.isoformat() }}" value="{{ tri_values.start }}" /></label>
+    <label class="fl">Teaching ends<input name="teach_end" type="date" value="{{ tri_values.teach_end }}" /></label>
+    <label class="fl">Exams start<input name="exam_start" type="date" value="{{ tri_values.exam_start }}" /></label>
+    <label class="fl">Exams end<input name="exam_end" type="date" value="{{ tri_values.exam_end }}" /></label>
+  </div>
   <div class="now-preview mu" id="term-preview" aria-live="polite"></div>
-  <div class="mu">Dates come from the MMU Academic Calendar 2026. For another trimester choose Custom date. Leave both empty to turn this off.</div>
-  <button class="btn wide">Save trimester date</button>
+  <div class="mu">Copy the dates from your MMU Academic Calendar. Days between "Teaching ends" and "Exams start" count as study leave. Leave all 4 empty to turn this off.</div>
+  <div class="err" role="alert">{{ tri_error }}</div>
+  <button class="btn wide">Save trimester dates</button>
 </form>
 
 <form class="card" method="post" action="{{ url_for('account.password_save') }}" novalidate>
@@ -68,6 +54,16 @@
   <label class="fl">Confirm new password<span class="pw"><input name="new2" type="password" placeholder="Type it again" autocomplete="new-password" /></span></label>
   <div class="err" role="alert">{{ password_error }}</div>
   <button class="btn wide">Update password</button>
+</form>
+
+{# ===== W5: delete account. confirm() asks once more in the browser, the password is checked in Python ===== #}
+<form class="card" method="post" action="{{ url_for('account.delete_account') }}" novalidate
+      onsubmit="return confirm('Delete your account and all your data? This cannot be undone.')">
+  <b>Delete account</b>
+  <p class="mu">Deletes your account with all your subjects, tasks, journal, trimester dates and XP. This cannot be undone.</p>
+  <label class="fl">Current password<span class="pw"><input name="password" type="password" autocomplete="current-password" /></span></label>
+  <div class="err" role="alert">{{ delete_error }}</div>
+  <button class="btn wide danger">Delete my account</button>
 </form>
 {% endblock %}
 
