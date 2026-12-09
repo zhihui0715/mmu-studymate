@@ -9,7 +9,7 @@ from datetime import date, datetime         # built-in: dates, date + time
 # task_score = priority weight x urgency x subject weight   (proposal formula)
 
 PRIORITY_WEIGHT = {'Low': 1, 'Medium': 2, 'High': 3, 'Critical': 4}
-HEAVY_TYPES = ('Exam', 'Test', 'Project')   # count extra in exam weeks (stage, used from W6)
+HEAVY_TYPES = ('Exam', 'Test', 'Project')   # count extra near exams (stage_multiplier, W5)
 OVERDUE_STEP = 0.1                          # extra urgency per day late
 OVERDUE_MAX_DAYS = 10                       # late days stop counting after this (max urgency 2.0)
 
@@ -32,10 +32,21 @@ def task_score(task, today, stage=1.0):
     return PRIORITY_WEIGHT[task['priority']] * urgency(days_until(task['due'], today)) * task['subject_weight'] * boost
 
 
-def rank_tasks(tasks, today):
+def rank_tasks(tasks, today, stage=1.0):
     """Most important first (after W4 feedback, the order is now a fixed rule):
-    1. higher task_score   2. same score: earlier due date   3. still the same: created first (smaller id)."""
-    return sorted(tasks, key=lambda t: (-task_score(t, today), t['due'], t['id']))
+    1. higher task_score   2. same score: earlier due date   3. still the same: created first (smaller id).
+    W5: `stage` from stage_multiplier."""
+    return sorted(tasks, key=lambda t: (-task_score(t, today, stage), t['due'], t['id']))
+
+
+def stage_multiplier(t, today):                                 # W5
+    """How much heavy tasks (HEAVY_TYPES) count right now: 1.0 normally, 1.2 in the last 3 teaching
+    weeks, 1.5 in study leave and final exams. `t` = the 4 trimester dates, or None if not saved."""
+    if t is None or today < t['start']:
+        return 1.0
+    if today <= t['teach_end']:
+        return 1.2 if (t['teach_end'] - today).days < 21 else 1.0
+    return 1.5 if today <= t['exam_end'] else 1.0
 
 
 # ---------- [OWNER: Tan Yu Zhe] deadline labels (W4) ----------
