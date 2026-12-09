@@ -5,9 +5,10 @@ Pages:  /tasks                  the task list (earliest due date first)
         /tasks?edit=<id>        the list with one task open for editing
         /tasks/save             POST: save a new or edited task
         /tasks/<id>/delete      POST: delete a task
-        /tasks/<id>/complete    POST: tick a task done (W4, used by the dashboard top 3)
+        /tasks/<id>/complete    POST: tick a task done (W4, used by the dashboard task rows)
         /tasks/<id>/move        POST: move a card to another column (W4, arrows or drag and drop)
 W3: a plain list. W4: kanban board (To do / In progress / Completed) + deadline labels.
+After W4 feedback: cards show created / updated time (set in database.py).
 W5 adds search and filters, and XP when a task is finished.
 """
 from datetime import timedelta                   # built-in: "3 days from today"
@@ -118,7 +119,7 @@ def finish_task(task):
 @bp.post('/tasks/<int:task_id>/complete')
 @login_required
 def task_complete(task_id):
-    """The round tick button (dashboard top 3)."""
+    """The round tick button (dashboard task rows)."""
     task = database.get_task(g.user['id'], task_id) or abort(404)   # not yours -> 404
     if task['status'] != 'done':                 # ticking twice does nothing
         finish_task(task)

@@ -5,10 +5,10 @@
 (function () {
   var board = document.getElementById('kb');
   var form = document.getElementById('move-form');
-  if (!board || !form) return;                       // not on the Tasks page
+  if (!board || !form) return;                       // not on the Tasks page (find element and stop if missing)
 
   // 1. pick up: remember which card
-  document.addEventListener('dragstart', function (e) {
+  document.addEventListener('dragstart', function (e) {                   
     var card = e.target.closest && e.target.closest('.kc');
     if (card) {
       e.dataTransfer.setData('text/plain', card.dataset.id);
