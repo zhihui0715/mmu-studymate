@@ -381,3 +381,10 @@ def save_journal_entry(user_id, day, mood, went_well, improve, hours):
         (user_id, day, mood, went_well, improve, hours),
     )
     db.commit()
+
+
+def delete_journal_entry(user_id, day):                         # W5
+    """Deletes one day's entry. user_id = ? means you can only delete your own."""
+    db = get_db()
+    db.execute('DELETE FROM journal WHERE user_id = ? AND day = ?', (user_id, day))
+    db.commit()

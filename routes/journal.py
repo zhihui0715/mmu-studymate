@@ -2,6 +2,7 @@
 
 W2: mood, what went well, what to improve, study hours. One entry per day; past days editable.
 W4: tasks finished and due on the chosen day (count_done, count_due).
+W5: delete a past day's entry (journal_delete).
 Later: journal XP (W7, with Zhi Hui).
 """
 import math                                      # built-in: isfinite()
@@ -57,3 +58,15 @@ def journal_save():
     database.save_journal_entry(g.user['id'], day, entry['mood'], entry['went_well'], entry['improve'], hours)
     flash('Summary saved' if is_new else 'Summary updated')
     return redirect(url_for('journal.journal', date=day))
+
+
+@bp.post('/journal/<day>/delete')
+@login_required
+def journal_delete(day):
+    """W5: deletes one day's entry. Only your own (the query has user_id = ?)."""
+    chosen = parse_date(day)
+    if chosen is None:
+        abort(404)
+    database.delete_journal_entry(g.user['id'], chosen.isoformat())
+    flash('Summary deleted')
+    return redirect(url_for('journal.journal'))
