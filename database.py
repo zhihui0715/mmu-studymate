@@ -176,6 +176,7 @@ def set_password_hash(user_id, password_hash):                  # W3: only the h
     db.execute('UPDATE users SET password_hash = ? WHERE id = ?', (password_hash, user_id))
     db.commit()
 
+
 # W5: the only columns these two functions may change. Fixed lists keep column names out of user input.
 SETTING_COLUMNS = {'sound_on'}
 PROGRESS_COLUMNS = ['xp', 'level', 'xp_today', 'xp_today_date']
@@ -234,6 +235,7 @@ def clear_trimester_dates(user_id):
     db.execute('DELETE FROM trimester_dates WHERE user_id = ?', (user_id,))
     db.commit()
 
+
 # ---------- [OWNER: Zhi Hui] XP log (W5) ----------
 
 def log_xp(user_id, day, amount):
@@ -245,7 +247,8 @@ def log_xp(user_id, day, amount):
         (user_id, day, amount),
     )
     db.commit()
-    
+
+
 # ---------- [OWNER: Tan Yu Zhe] subjects ----------
 
 def list_subjects(user_id):
