@@ -1078,3 +1078,109 @@ a.link-card:hover {
 a.link-card.warn:hover {
   border-color: var(--dg);          /* Overdue: red border */
 }
+
+
+/* ===== W5 ===== */
+
+/* Level card in the right column (Zhi Hui) */
+.level-card {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
+    var(--sf);
+}
+
+.lc-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mu);
+}
+
+.lc-level {
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.lc-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mu);
+  margin-bottom: 6px;
+}
+
+.lc-line b {
+  color: var(--tx);
+}
+
+.lc-xp .bar {
+  height: 12px;
+  margin: 0;
+}
+
+.lc-note {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mu);
+}
+
+.lc-stats {
+  border-top: 1px solid var(--ln);
+  padding-top: 14px;
+}
+
+.lc-stat {
+  background: var(--bg);
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.lc-stat b {
+  display: block;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.lc-stat small,
+.lc-stat span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mu);
+}
+
+/* Delete account button (Zhi Hui) */
+.btn.danger {
+  background: var(--dg);
+  color: #fff;
+}
+
+/* Task filter bar (Tan): the search box takes a full row, the other filters share the rows below */
+.flt {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.flt input,
+.flt select {
+  display: block;
+  width: 100%;
+  background: var(--bg);
+  border: 2px solid var(--ln);
+  border-radius: 14px;
+  padding: 7px 10px;
+}
+
+.flt input[name='q'] {
+  grid-column: 1 / -1;
+}
