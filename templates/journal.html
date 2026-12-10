@@ -1,5 +1,5 @@
 {# journal.html - daily summary.                               [OWNER: Kong Fu Sheng]
-   W2: mood, notes, hours. W4: tasks completed / due that day. #}
+   W2: mood, notes, hours. W4: tasks completed / due that day. W5: ✕ deletes a past day. #}
 {% extends "base.html" %}
 {% block title %}Journal{% endblock %}
 {% block content %}
@@ -41,10 +41,17 @@
 <h2>Past days</h2>
 <div>
   {% for saved in past_days %}
-  <a class="card row" style="width: 100%; text-align: left; text-decoration: none; color: inherit" href="{{ url_for('journal.journal', date=saved.day) }}">
-    <span>{{ mood_faces[saved.mood - 1] }} <b>{{ saved.day }}</b> <span class="mu">{{ saved.went_well }}</span></span>
+  <div class="card row">
+    <a style="flex: 1; text-decoration: none; color: inherit" href="{{ url_for('journal.journal', date=saved.day) }}">
+      {{ mood_faces[saved.mood - 1] }} <b>{{ saved.day }}</b> <span class="mu">{{ saved.went_well }}</span>
+    </a>
     <span class="mu">{{ '%g'|format(saved.hours) }} h</span>
-  </a>
+    {# W5: delete this day #}
+    <form method="post" action="{{ url_for('journal.journal_delete', day=saved.day) }}"
+          onsubmit="return confirm('Delete the summary for {{ saved.day }}?')">
+      <button aria-label="Delete summary {{ saved.day }}">✕</button>
+    </form>
+  </div>
   {% else %}<div class="card mu">No summaries yet.</div>{% endfor %}
 </div>
 {% endblock %}
