@@ -45,7 +45,13 @@
   <div class="mu">Copy the dates from your MMU Academic Calendar. Days between "Teaching ends" and "Exams start" count as study leave. Leave all 4 empty to turn this off.</div>
   <div class="err" role="alert">{{ tri_error }}</div>
   <button class="btn wide">Save trimester dates</button>
+  {# Clear dates: belongs to the empty form below (form="..."), because a form cannot sit inside a form #}
+  {% if tri %}<button class="btn g wide" form="clear-trimester">Clear dates</button>{% endif %}
 </form>
+
+{# empty form for Clear dates: posts no dates, so trimester_save clears them #}
+<form id="clear-trimester" method="post" action="{{ url_for('account.trimester_save') }}" hidden
+      onsubmit="return confirm('Clear your trimester dates?')"></form>
 
 <form class="card" method="post" action="{{ url_for('account.password_save') }}" novalidate>
   <b>Change password</b>
@@ -58,7 +64,7 @@
 
 {# ===== W5: delete account. confirm() asks once more in the browser, the password is checked in Python ===== #}
 <form class="card" method="post" action="{{ url_for('account.delete_account') }}" novalidate
-      onsubmit="return confirm('Delete your account and all your data? This cannot be undone.')">
+      onsubmit="return confirm('Delete your account and all yogitur data? This cannot be undone.')">
   <b>Delete account</b>
   <p class="mu">Deletes your account with all your subjects, tasks, journal, trimester dates and XP. This cannot be undone.</p>
   <label class="fl">Current password<span class="pw"><input name="password" type="password" autocomplete="current-password" /></span></label>
