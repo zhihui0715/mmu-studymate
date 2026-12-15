@@ -12,6 +12,7 @@
       var audio = new (window.AudioContext || window.webkitAudioContext)();
       var oscillator = audio.createOscillator();     // makes the tone
       var volume = audio.createGain();               // controls how loud
+      oscillator.type = 'sine';                      // wave type: 'sine' (soft), 'triangle', 'square', 'sawtooth'
       oscillator.frequency.setValueAtTime(660, audio.currentTime);
       oscillator.frequency.setValueAtTime(880, audio.currentTime + 0.12);   // second, higher note
       volume.gain.setValueAtTime(0.07, audio.currentTime);
