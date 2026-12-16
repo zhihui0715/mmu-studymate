@@ -7,6 +7,10 @@ After W4 feedback: the student types 4 dates (Week 1 start, teaching end, exam s
     An MMU term from the list only fills the boxes in, the typed dates are what gets saved.
     The Semester dropdown was removed: it was only a label and nothing used it.
 W5: Sound on/off button (top bar) and Delete account (Profile page).
+W6: one trimester at a time. The student types the MMU term (e.g. 2710), picks Foundation 1, 2 or 3 and
+    types 6 dates (teaching, study week, exams). When it has ended, the same card starts the next one and
+    the old one is kept as history. No dropdown, no auto detect: for a term in terms/*.json
+    (2610, 2620, 2630) typing its name only fills the dates in (static/js/trimester.js).
 Passwords are never stored: generate_password_hash() makes a one-way hash (单向加密).
 """
 import sqlite3                                   # built-in: to catch IntegrityError
@@ -16,7 +20,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 import database
 import game                                      # W4: trimester rules
-from data import TRIMESTERS                      # W4: official MMU term dates
+from data import TERM_DATES, TERMS               # W6: the 6 date names, MMU terms from terms/*.json
 from helpers import form_text, is_valid_email, login_required, parse_date, redirect_back
 
 bp = Blueprint('account', __name__)              # page names start with 'account.'
@@ -95,17 +99,22 @@ def logout():
 def render_profile(profile_error='', password_error='', values=None, tri_error='', tri_values=None,
                    delete_error=''):
     """`values` / `tri_values` = what the student typed, shown again after an error (default: what is saved)."""
-    t = g.user['trimester']                       # W4: dict of 4 dates, or None
+    t = g.user['trimester']                       # W6: the current trimester, or None
+    starting = _starting_new(t)
+    if tri_values is None:                        # empty form to start one, the saved values to change it
+        tri_values = {} if starting else {**t, **{f: t[f].isoformat() for f in TERM_DATES}}
+    past = database.list_terms(g.user['id'])[1:]  # newest first, so [1:] = every trimester before the current one
     return render_template('profile.html', profile_error=profile_error, password_error=password_error,
                            delete_error=delete_error,
-                           values=values or g.user, terms=TRIMESTERS,
+                           values=values or g.user, known_terms=TERMS, past=past, starting=starting,
                            tri=game.trimester_status(t, g.today), today=g.today,
-                           tri_error=tri_error, tri_values=tri_values or _saved_trimester_text(t))
+                           tri_error=tri_error, tri_values=tri_values)
 
 
-def _saved_trimester_text(t):
-    """The saved dates as '2026-11-09' text for the date boxes ('' each if nothing saved)."""
-    return {f: t[f].isoformat() if t else '' for f in database.TRIMESTER_FIELDS}
+def _starting_new(t):
+    """True when saving the form starts a new trimester: there is none yet, or the current one has ended.
+    Otherwise saving changes the current one."""
+    return t is None or g.today > t['exam_end']
 
 
 @bp.route('/profile')
@@ -156,28 +165,52 @@ def password_save():
     return redirect(url_for('account.profile'))
 
 
-# ---------- W4: trimester dates (changed after W4 feedback) ----------
+# ---------- W4: trimester dates (W6: one trimester at a time) ----------
 
 @bp.post('/profile/trimester')
 @login_required
 def trimester_save():
-    """Saves the 4 trimester dates. All 4 empty -> tracking turned off."""
-    typed = {f: form_text(f, 10) for f in database.TRIMESTER_FIELDS}
-    if not any(typed.values()):
-        database.clear_trimester_dates(g.user['id'])
-        flash('Trimester dates cleared')
-        return redirect(url_for('account.profile'))
+    """Starts a new trimester (none yet, or the current one has ended), or changes the current one."""
+    user_id = g.user['id']
+    t = g.user['trimester']
+    starting = _starting_new(t)
 
-    dates = {f: parse_date(text) for f, text in typed.items()}
-    if None in dates.values():                    # a box is empty or not a real date
-        return render_profile(tri_error='Fill in all 4 dates (or leave all 4 empty to turn this off).',
-                              tri_values=typed)
-    error = game.check_trimester(dates)
+    typed = {f: form_text(f, 10) for f in TERM_DATES}
+    typed['name'] = form_text('term_name', 30)
+    typed['foundation'] = request.form.get('foundation', '')
+    dates = {f: parse_date(typed[f]) for f in TERM_DATES}
+    others = {x['name'].lower() for x in database.list_terms(user_id) if starting or x['id'] != t['id']}
+    if not typed['name']:
+        error = 'Enter your MMU term, e.g. 2710.'
+    elif typed['name'].lower() in others:
+        error = f"You already had trimester {typed['name']}."
+    elif typed['foundation'] not in ('1', '2', '3'):
+        error = 'Choose Trimester 1, 2 or 3.'
+    elif None in dates.values():                      # a box is empty or not a real date
+        error = 'Fill in all 6 dates.'
+    else:
+        error = game.check_trimester(dates)
     if error:
         return render_profile(tri_error=error, tri_values=typed)
 
-    database.set_trimester_dates(g.user['id'], typed)
-    flash('Trimester dates saved')
+    if starting:
+        database.add_term(user_id, typed['name'], int(typed['foundation']), typed)
+        flash(f"Trimester {typed['name']} saved. Now add your subjects for it.")
+        return redirect(url_for('subjects.subjects'))
+    database.update_term(user_id, t['id'], typed['name'], int(typed['foundation']), typed)
+    flash('Trimester saved')
+    return redirect(url_for('account.profile'))
+
+
+@bp.post('/profile/trimester/delete')
+@login_required
+def trimester_delete():
+    """Deletes the current trimester with its subjects and tasks (ON DELETE CASCADE).
+    The trimester before it (if any) becomes current again."""
+    t = g.user['trimester']
+    if t:
+        database.delete_term(g.user['id'], t['id'])
+        flash(f"Trimester {t['name']} deleted")
     return redirect(url_for('account.profile'))
 
 
