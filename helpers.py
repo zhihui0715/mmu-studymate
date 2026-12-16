@@ -61,17 +61,23 @@ def redirect_back(default='dashboard.dashboard'):     # W3
 
 
 def week_of(day_text):                      # W4
-    """'Wk 6' for a date inside the trimester, 'Study leave' / 'Exams' after teaching,
-    '' if no trimester date is saved. Tan shows it on every task card in W5."""
+    """'Wk 6' for a date in the teaching weeks, 'Study week' / 'Break' / 'Exams' after teaching,
+    '' if no trimester is saved or the date is outside it. Tan shows it on every task card."""
     t = g.user['trimester'] if g.get('user') else None
     day = parse_date(day_text)
     if t is None or day is None:
         return ''
-    if day < t['start'] or day > t['exam_end']:
-        return ''
-    if day <= t['teach_end']:
-        return f"Wk {game.week_number(t['start'], day)}"
-    return 'Study leave' if day < t['exam_start'] else 'Exams'
+    phase = game.trimester_phase(t, day)
+    if phase == 'teaching':
+        return f"Wk {game.week_number(t['teach_start'], day)}"
+    return {'study': 'Study week', 'break': 'Break', 'exam': 'Exams'}.get(phase, '')
+
+
+def current_term_id():                      # W6
+    """The id of the student's current trimester (user_terms), or None if none is saved yet.
+    Subjects and tasks are read for this trimester only."""
+    t = g.user['trimester'] if g.get('user') else None
+    return t['id'] if t else None
 
 
 # ---------- [OWNER: Tan Yu Zhe] subject input ----------
