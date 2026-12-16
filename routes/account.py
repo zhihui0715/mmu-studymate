@@ -7,6 +7,10 @@ After W4 feedback: the student types 4 dates (Week 1 start, teaching end, exam s
     An MMU term from the list only fills the boxes in, the typed dates are what gets saved.
     The Semester dropdown was removed: it was only a label and nothing used it.
 W5: Sound on/off button (top bar) and Delete account (Profile page).
+W6: one trimester at a time. The student types the MMU term (e.g. 2710), picks Foundation 1, 2 or 3 and
+    types 6 dates (teaching, study week, exams). When it has ended, the same card starts the next one and
+    the old one is kept as history. No dropdown, no auto detect: for a term in terms/*.json
+    (2610, 2620, 2630) typing its name only fills the dates in (static/js/trimester.js).
 Passwords are never stored: generate_password_hash() makes a one-way hash (单向加密).
 """
 import sqlite3                                   # built-in: to catch IntegrityError
@@ -16,7 +20,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 import database
 import game                                      # W4: trimester rules
-from data import TRIMESTERS                      # W4: official MMU term dates
+from data import TERM_DATES, TERMS               # W6: the 6 date names, MMU terms from terms/*.json
 from helpers import form_text, is_valid_email, login_required, parse_date, redirect_back
 
 bp = Blueprint('account', __name__)              # page names start with 'account.'
