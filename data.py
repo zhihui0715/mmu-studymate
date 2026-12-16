@@ -1,33 +1,31 @@
 """data.py - fixed lists that never change while the app runs.
 
 Shared file: each member edits ONLY their own marked section.
+W6: MMU terms and subject lists moved out of this file into JSON files (terms/, subject_lists/),
+    so a new term or subject list is a new file, not a code change.
 """
+import json                                 # built-in: reads .json files
+from pathlib import Path                    # built-in: folders and files
+
+HERE = Path(__file__).parent                # the project folder
+
+
+def load_json_folder(folder):
+    """Every .json file in `folder` as {file name without .json: its content}."""
+    return {path.stem: json.loads(path.read_text(encoding='utf-8'))
+            for path in sorted((HERE / folder).glob('*.json'))}
+
 
 # ---------- [OWNER: Kong Fu Sheng] journal moods ----------
 MOODS = ['Rough', 'Meh', 'Okay', 'Good', 'Great']           # mood 1 to 5
 MOOD_FACES = ['😞', '😕', '🙂', '😄', '🤩']
 
 
-# ---------- [OWNER: Tan Yu Zhe] MMU subjects ----------
-# (code, name, lecturer, weight, colour). The Mini IT Project counts a bit more.
-MMU_SUBJECTS = [
-    ('CSP1123', 'Mini IT Project', 'Supervisor', 1.5, '#00FF9C'),
-    ('CDS1114', 'Digital System', 'Lecturer', 1.0, '#4DA3FF'),
-    ('CMT1134', 'Mathematics III', 'Lecturer', 1.0, '#FFB020'),
-    ('CPP1113', 'Physics', 'Lecturer', 1.0, '#FF6B4A'),
-    ('LAE1113', 'Academic English', 'Lecturer', 1.0, '#FF7EB6'),
-    ('LCT1113', 'Critical Thinking', 'Lecturer', 1.0, '#B38BFF'),
-    ('LCE1113', 'Communicative English', 'Lecturer', 1.0, '#F472B6'),
-    ('GNB1114', 'Introduction to Business Management', 'Lecturer', 1.0, '#9BE15D'),
-    ('CSP1114', 'Problem Solving and Program Design', 'Lecturer', 1.0, '#22D3EE'),
-    ('CMT1114', 'Mathematics I', 'Lecturer', 1.0, '#FACC15'),
-    ('CCT1114', 'Introduction to Computing Technology', 'Lecturer', 1.0, '#60A5FA'),
-    ('CMF1114', 'Multimedia Fundamentals', 'Lecturer', 1.0, '#FB923C'),
-    ('CMT1124', 'Mathematics II', 'Lecturer', 1.0, '#FDE047'),
-    ('LEE1113', 'Essential English', 'Lecturer', 1.0, '#F9A8D4'),
-]
-
-DEFAULT_SUBJECTS = MMU_SUBJECTS     # every new account starts with all 14
+# ---------- [OWNER: Tan Yu Zhe] known MMU subjects (W6) ----------
+# subject_lists/mmu_subjects.json: [{"code", "name", "lecturer", "weight", "color"}, ...]
+# The "Add one MMU subject" list. A subject that is not in it, the student types by hand.
+# A new MMU subject = one more entry in the file, no code change.
+MMU_SUBJECTS = json.loads((HERE / 'subject_lists' / 'mmu_subjects.json').read_text(encoding='utf-8'))
 
 # W3: the only values the task form accepts
 TASK_TYPES = ['Assignment', 'Quiz', 'Test', 'Exam', 'Presentation', 'Project', 'Study task']
@@ -38,19 +36,16 @@ COLUMNS = ['todo', 'prog', 'done']
 COLUMN_NAMES = {'todo': 'To do', 'prog': 'In progress', 'done': 'Completed'}
 
 
-# ---------- [OWNER: Zhi Hui] MMU trimesters (W4) ----------
-# Official dates from the MMU Academic Calendar 2026 (check the ARO site, they can change).
-# After W4 feedback these only FILL IN the Profile date boxes. The student can change any date,
-# and the typed dates are what gets saved, so an old list here never breaks the tracker.
-# win = Week of Immersion, teach = 14 teaching weeks, study = study leave, exam = final exams.
-TRIMESTERS = {
-    '2610': {'label': 'Term 2610 (Mar/Apr 2026)', 'win': ('2026-04-03', '2026-04-05'),
-             'teach': ('2026-03-30', '2026-07-05'), 'study': ('2026-07-06', '2026-07-09'),
-             'exam': ('2026-07-10', '2026-07-26')},
-    '2620': {'label': 'Term 2620 (Jul/Aug 2026)', 'win': ('2026-08-09', '2026-08-16'),
-             'teach': ('2026-08-17', '2026-10-04'), 'study': ('2026-10-05', '2026-10-07'),
-             'exam': ('2026-10-08', '2026-10-18')},
-    '2630': {'label': 'Term 2630 (Oct/Nov 2026)', 'win': ('2026-11-01', '2026-11-08'),
-             'teach': ('2026-11-09', '2027-02-14'), 'study': ('2027-02-15', '2027-02-17'),
-             'exam': ('2027-02-18', '2027-03-07')},
+# ---------- [OWNER: Zhi Hui] MMU terms (W4, moved to JSON in W6) ----------
+# One file per term in terms/, e.g. 2630.json, with code, name and the 6 dates in TERM_DATES.
+# Copy the dates from the MMU Academic Calendar. They only FILL IN the Profile date boxes when the
+# student types that name; any other name (e.g. 2710) is typed with its own dates. No dropdown.
+TERM_DATES = ('teach_start', 'teach_end', 'study_start', 'study_end', 'exam_start', 'exam_end')
+TERMS = dict(sorted(load_json_folder('terms').items(), reverse=True))   # newest term first
+
+# W6: official MMU pages, linked on Profile and Subjects for students who do not know their dates or
+# subjects. These page addresses stay the same every year; MMU puts the new year's PDF on them.
+MMU_LINKS = {
+    'calendar': 'https://www.mmu.edu.my/academic-calendar/',                 # Academic Calendar (ARO)
+    'structure': 'https://www.mmu.edu.my/fci/foundation-program-structure/', # FCI Foundation programme structure, per intake
 }
