@@ -1,4 +1,4 @@
-{# _trimester.html - the "which week am I in" box.               [OWNER: Zhi Hui] (after W4 feedback)
+{# _trimester.html - the "which week am I in" box.               [OWNER: Zhi Hui] (after W4 feedback; W6: 6 dates + the name the student typed)
    Used by Profile and Dashboard, so both pages show the same box.
    Import:  {% from "_trimester.html" import trimester_box with context %}
    `tri` comes from game.trimester_status. The dates come from user.trimester (app.py). #}
@@ -14,7 +14,8 @@
   </div>
   {% endif %}
   <div class="mu">
-    Week 1 starts {{ t.start.strftime('%a %d %b') }} · Teaching ends {{ t.teach_end.strftime('%a %d %b') }} ·
+    <b>Trimester {{ t.foundation }} of 3 · {{ t.name }}</b> · Teaching {{ t.teach_start.strftime('%d %b') }} to {{ t.teach_end.strftime('%d %b') }} ·
+    {% if t.study_start %}Study week {{ t.study_start.strftime('%d %b') }} to {{ t.study_end.strftime('%d %b') }} ·{% endif %}
     Exams {{ t.exam_start.strftime('%d %b') }} to {{ t.exam_end.strftime('%d %b %Y') }}
   </div>
 </div>

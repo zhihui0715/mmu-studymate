@@ -1,7 +1,8 @@
 {# profile.html - edit profile, trimester date, change password.   [OWNER: Zhi Hui]
    W3: profile + password forms. W4: the Trimester card ("Week N of 14", week strip) + static/js/trimester.js.
    After W4 feedback: 4 date boxes instead of 1, Semester dropdown removed.
-   W5: Delete account card at the bottom. #}
+   W5: Delete account card at the bottom.
+   W6: one trimester at a time: MMU term (typed), Foundation 1/2/3, 6 dates; past trimesters as history. #}
 {% extends "base.html" %}
 {% from "_trimester.html" import trimester_box with context %}
 {% block title %}Profile{% endblock %}
@@ -17,41 +18,84 @@
   <button class="btn wide">Save profile</button>
 </form>
 
-{# ===== W4: trimester card (4 dates after W4 feedback) ===== #}
+{# ===== W4: trimester card (W6: one trimester at a time, typed by hand) ===== #}
 <form class="card" method="post" action="{{ url_for('account.trimester_save') }}" novalidate>
-  <b>Trimester</b>
+  <b>{{ 'Start your next trimester' if tri and starting else 'Set up your trimester' if starting else 'Your trimester' }}</b>
 
-  {# where today is: same box as the Dashboard (templates/_trimester.html) #}
-  {% if tri %}
-  {{ trimester_box(tri) }}
-  {% else %}
-  <div class="now-box"><div class="mu">No dates saved yet. Enter your trimester dates below.</div></div>
+  {# where today is in the current trimester: same box as the Dashboard (templates/_trimester.html) #}
+  {% if tri %}{{ trimester_box(tri) }}{% endif %}
+  {% if tri and starting %}
+  <p class="mu">{{ user.trimester.name }} has ended. Ready for your next trimester? Fill in the form below.</p>
+  {% elif not tri %}
+  <p class="mu">Tell StudyMate which trimester you are in now. You can change it any time.</p>
   {% endif %}
 
-  {# picking a term only fills in the 4 boxes (trimester.js). The boxes are what gets saved. #}
-  <label class="fl">Fill in from an MMU term (optional)
-    <select id="term-pick">
-      <option value="">Choose a term</option>
-      {% for code, term in terms.items() %}<option data-start="{{ term.teach[0] }}" data-teach_end="{{ term.teach[1] }}" data-exam_start="{{ term.exam[0] }}" data-exam_end="{{ term.exam[1] }}">{{ term.label }}</option>{% endfor %}
-    </select>
-  </label>
-  <div class="g4" style="text-align: left">
-    <label class="fl">Week 1 starts<input name="start" id="term-start" type="date" data-today="{{ today.isoformat() }}" value="{{ tri_values.start }}" /></label>
-    <label class="fl">Teaching ends<input name="teach_end" type="date" value="{{ tri_values.teach_end }}" /></label>
-    <label class="fl">Exams start<input name="exam_start" type="date" value="{{ tri_values.exam_start }}" /></label>
-    <label class="fl">Exams end<input name="exam_end" type="date" value="{{ tri_values.exam_end }}" /></label>
+  <div class="term-name-row">
+    <label class="fl">MMU term
+      <input name="term_name" id="term-name" maxlength="30" placeholder="e.g. 2710" list="known-terms" autocomplete="off" value="{{ tri_values.name or '' }}" />
+    </label>
+    {# Foundation 1, 2 or 3: three buttons (radio inputs styled as pills), so it can only be 1 to 3 #}
+    <fieldset class="fl pills">
+      <legend>Which Foundation trimester are you in?</legend>
+      {% for n in (1, 2, 3) %}
+      <label class="pill"><input type="radio" name="foundation" value="{{ n }}"{% if tri_values.foundation|string == n|string %} checked{% endif %} /><span>Trimester {{ n }}</span></label>
+      {% endfor %}
+    </fieldset>
+  </div>
+  {# terms/*.json: typing one of these names fills in its MMU dates (trimester.js). Any other name: type the dates. #}
+  <datalist id="known-terms">
+    {% for code, term in known_terms.items() %}<option value="{{ code }}"{% for f in ('teach_start', 'teach_end', 'study_start', 'study_end', 'exam_start', 'exam_end') %} data-{{ f }}="{{ term[f] }}"{% endfor %}></option>{% endfor %}
+  </datalist>
+
+  <div class="term-dates">
+    <span>Teaching</span>
+    <input name="teach_start" id="term-start" type="date" aria-label="Teaching starts (Week 1)" data-today="{{ today.isoformat() }}" value="{{ tri_values.teach_start or '' }}" />
+    <span class="mu">to</span>
+    <input name="teach_end" type="date" aria-label="Teaching ends" value="{{ tri_values.teach_end or '' }}" />
+    {# W6: the study week is optional. Unticked: its row hides (trimester.js) and teaching goes straight to exams #}
+    <label class="study-tick"><input type="checkbox" name="has_study" value="1" id="has-study"{% if tri_values.has_study %} checked{% endif %} />
+      This trimester has a study week</label>
+    <span class="study-row">Study week</span>
+    <input class="study-row" name="study_start" type="date" aria-label="Study week starts" value="{{ tri_values.study_start or '' }}" />
+    <span class="study-row mu">to</span>
+    <input class="study-row" name="study_end" type="date" aria-label="Study week ends" value="{{ tri_values.study_end or '' }}" />
+    <span>Exams</span>
+    <input name="exam_start" type="date" aria-label="Exams start" value="{{ tri_values.exam_start or '' }}" />
+    <span class="mu">to</span>
+    <input name="exam_end" type="date" aria-label="Exams end" value="{{ tri_values.exam_end or '' }}" />
   </div>
   <div class="now-preview mu" id="term-preview" aria-live="polite"></div>
-  <div class="mu">Copy the dates from your MMU Academic Calendar. Days between "Teaching ends" and "Exams start" count as study leave. Leave all 4 empty to turn this off.</div>
+  {# W6: help for students who do not know their term or dates (links open the official MMU pages) #}
+  <div class="note">
+    <b>Not sure what to type?</b>
+    <ul>
+      <li><b>MMU term</b> = year + intake. 2710 = 2027 March/April intake, 2720 = July/August, 2730 = October/November.</li>
+      <li><b>Trimester 1, 2 or 3</b> = which Foundation trimester you are in now (the first trimester after you enrolled is Trimester 1).</li>
+      <li><b>Dates</b>: open the <a href="{{ mmu_links.calendar }}" target="_blank" rel="noopener">MMU Academic Calendar ↗</a>,
+        find your term and copy Teaching &amp; Learning Activities, Study Leave and Final Examination.
+        No Study Leave in your term? Untick "This trimester has a study week".
+        For 2610, 2620 and 2630 the dates fill in by themselves when you type the term.</li>
+    </ul>
+  </div>
   <div class="err" role="alert">{{ tri_error }}</div>
-  <button class="btn wide">Save trimester dates</button>
-  {# Clear dates: belongs to the empty form below (form="..."), because a form cannot sit inside a form #}
-  {% if tri %}<button class="btn g wide" form="clear-trimester">Clear dates</button>{% endif %}
+  <button class="btn wide">{{ 'Start trimester' if starting else 'Save trimester' }}</button>
+  {# Delete: belongs to the empty form below (form="..."), because a form cannot sit inside a form #}
+  {% if tri and not starting %}<button class="btn g wide" form="delete-trimester">Delete this trimester</button>{% endif %}
 </form>
 
-{# empty form for Clear dates: posts no dates, so trimester_save clears them #}
-<form id="clear-trimester" method="post" action="{{ url_for('account.trimester_save') }}" hidden
-      onsubmit="return confirm('Clear your trimester dates?')"></form>
+{# empty form for Delete this trimester #}
+<form id="delete-trimester" method="post" action="{{ url_for('account.trimester_delete') }}" hidden
+      onsubmit="return confirm('Delete {{ user.trimester.name if user.trimester else '' }}? Its subjects and tasks are deleted too.')"></form>
+
+{# history: the trimesters before the current one, read only #}
+{% if past %}
+<details class="card">
+  <summary><b>Past trimesters ({{ past|length }})</b></summary>
+  {% for term in past %}
+  <div class="term-row"><b>Trimester {{ term.foundation }} of 3 · {{ term.name }}</b> <span class="mu">· {{ term.teach_start }} to {{ term.exam_end }}</span></div>
+  {% endfor %}
+</details>
+{% endif %}
 
 <form class="card" method="post" action="{{ url_for('account.password_save') }}" novalidate>
   <b>Change password</b>
@@ -64,9 +108,9 @@
 
 {# ===== W5: delete account. confirm() asks once more in the browser, the password is checked in Python ===== #}
 <form class="card" method="post" action="{{ url_for('account.delete_account') }}" novalidate
-      onsubmit="return confirm('Delete your account and all yogitur data? This cannot be undone.')">
+      onsubmit="return confirm('Delete your account and all your data? This cannot be undone.')">
   <b>Delete account</b>
-  <p class="mu">Deletes your account with all your subjects, tasks, journal, trimester dates and XP. This cannot be undone.</p>
+  <p class="mu">Deletes your account with all your trimesters, subjects, tasks and journal. This cannot be undone.</p>
   <label class="fl">Current password<span class="pw"><input name="password" type="password" autocomplete="current-password" /></span></label>
   <div class="err" role="alert">{{ delete_error }}</div>
   <button class="btn wide danger">Delete my account</button>
