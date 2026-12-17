@@ -2,7 +2,8 @@
    Only shows hints before saving (JS rule: minor feedback). The real week is worked out
    in Python (game.trimester_status) after the form is saved.
    W6: typing a name that has a file in terms/ (2610, 2620, 2630) fills in its 6 dates.
-   Any other name (e.g. 2710): the student types the dates. */
+   Any other name (e.g. 2710): the student types the dates.
+   W6: unticking "This trimester has a study week" hides the study week boxes. */
 
 (function () {
   var name = document.getElementById('term-name');
@@ -29,13 +30,23 @@
     else preview.textContent = 'With these dates, today is Week ' + week + ' of ' + weeks + '.';
   }
 
+  // W6: show or hide the study week row to match the tick box
+  var tick = document.getElementById('has-study');
+  function showStudy() {
+    form.querySelectorAll('.study-row').forEach(function (el) { el.hidden = !tick.checked; });
+  }
+
   // a known MMU term (an <option> in #known-terms): copy its dates into the boxes
   name.addEventListener('input', function () {
     var known = document.querySelector('#known-terms option[value="' + CSS.escape(name.value.trim()) + '"]');
     if (!known) return;
     DATES.forEach(function (field) { form.elements[field].value = known.dataset[field]; });
+    tick.checked = known.dataset.study_start !== '';   // a term file with "" study dates has no study week
+    showStudy();
     showWeek();
   });
+  tick.addEventListener('change', showStudy);
+  showStudy();
   box.addEventListener('input', showWeek);
   form.elements.teach_end.addEventListener('input', showWeek);
   showWeek();
