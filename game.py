@@ -1,8 +1,9 @@
 """game.py - the rules of StudyMate (no Flask, no database, just Python).
 
 Shared file: each member edits ONLY their own marked section.
+W6: trimester rules use 6 dates (teach, study week, exams); XP and levels removed.
 """
-from datetime import date, datetime         # built-in: dates, date + time
+from datetime import date, datetime, timedelta   # built-in: dates, date + time, day maths (W6 workload)
 
 
 # ---------- [OWNER: Kong Fu Sheng] task scoring ----------
@@ -39,10 +40,78 @@ def rank_tasks(tasks, today, stage=1.0):
     return sorted(tasks, key=lambda t: (-task_score(t, today, stage), t['due'], t['id']))
 
 
+# W6: other orders the student can pick on the Dashboard. 'smart' = rank_tasks above.
+# (key, button text, line that explains the order)
+SORTS = (
+    ('smart', 'Smart', 'Most important first: priority x how close the deadline is x subject weight. '
+                       'Same score: earlier due date first, then the task added first.'),
+    ('priority', 'Priority', 'Critical first, then High, Medium, Low. Same priority: earlier due date first.'),
+    ('due', 'Due date', 'Earliest due date first. Same date: higher priority first.'),
+    ('subject', 'Subject', 'Grouped by subject code (A to Z). Same subject: earlier due date first.'),
+)
+SORT_KEYS = [key for key, _, _ in SORTS]
+
+
+def sort_tasks(tasks, how, today, stage=1.0):
+    """Orders the tasks the way the student picked (`how` = one of SORT_KEYS; anything else = smart).
+    Every order ends with t['id'], so tasks that tie always stay in the same order."""
+    if how == 'priority':
+        return sorted(tasks, key=lambda t: (-PRIORITY_WEIGHT[t['priority']], t['due'], t['id']))
+    if how == 'due':
+        return sorted(tasks, key=lambda t: (t['due'], -PRIORITY_WEIGHT[t['priority']], t['id']))
+    if how == 'subject':
+        return sorted(tasks, key=lambda t: (t['subject_code'], t['due'], t['id']))
+    return rank_tasks(tasks, today, stage)
+
+
+# W6: weekly workload (proposal section 6.11)
+#   week score = the task_score of every open task due in the next 7 days, added up
+#   then compared with the student's OWN usual: the average week score of the last 4 weeks.
+HISTORY_WEEKS = 4            # weeks averaged for "your usual"
+MIN_HISTORY_WEEKS = 2        # weeks with tasks needed before there is a usual to compare with
+HIGH_RATIO = 1.5             # more than 1.5x your usual = High
+LOW_RATIO = 0.7              # less than 0.7x your usual = Low
+DEFAULT_BASELINE = 2.0       # only sizes the bar while there is no usual yet
+
+
+def past_week_score(tasks, as_of):
+    """The week score as it looked on day `as_of`: tasks due in the 7 days from `as_of` that already
+    existed then (created_at) and were not finished yet (finished_on). Returns (score, task count)."""
+    score, count = 0.0, 0
+    for t in tasks:
+        if t.get('created_at', '')[:10] > as_of.isoformat():
+            continue                         # added after that day
+        if t['status'] == 'done' and t['finished_on'] and t['finished_on'] < as_of.isoformat():
+            continue                         # already finished by that day
+        if 0 <= days_until(t['due'], as_of) <= 6:
+            score += task_score(t, as_of)
+            count += 1
+    return score, count
+
+
+def weekly_workload(tasks, today, stage=1.0):
+    """{'score', 'average', 'level', 'has_history'}. `tasks` = all tasks of this trimester (done ones too,
+    they are needed for the past weeks). Overdue tasks count in this week's score.
+    Level: High / Moderate / Low, or 'Not enough history' before MIN_HISTORY_WEEKS weeks had tasks."""
+    this_week = [t for t in tasks if t['status'] != 'done' and days_until(t['due'], today) <= 6]
+    score = sum(task_score(t, today, stage) for t in this_week)
+    past = [past_week_score(tasks, today - timedelta(days=7 * k)) for k in range(1, HISTORY_WEEKS + 1)]
+    if sum(1 for _, count in past if count) < MIN_HISTORY_WEEKS:
+        return {'score': score, 'average': None, 'level': 'Not enough history', 'has_history': False}
+    average = sum(week for week, _ in past) / HISTORY_WEEKS
+    if score > HIGH_RATIO * average:
+        level = 'High'
+    elif score < LOW_RATIO * average:
+        level = 'Low'
+    else:
+        level = 'Moderate'
+    return {'score': score, 'average': average, 'level': level, 'has_history': True}
+
+
 def stage_multiplier(t, today):                                 # W5
     """How much heavy tasks (HEAVY_TYPES) count right now: 1.0 normally, 1.2 in the last 3 teaching
-    weeks, 1.5 in study leave and final exams. `t` = the 4 trimester dates, or None if not saved."""
-    if t is None or today < t['start']:
+    weeks, 1.5 in the study week and final exams. `t` = the trimester dates, or None if not saved."""
+    if t is None or today < t['teach_start']:
         return 1.0
     if today <= t['teach_end']:
         return 1.2 if (t['teach_end'] - today).days < 21 else 1.0
@@ -89,15 +158,18 @@ def describe_task(task, today):
     }
 
 
-# ---------- [OWNER: Zhi Hui] MMU trimester (W4, changed after W4 feedback) ----------
-# The student types 4 dates on Profile, so nothing here goes out of date when MMU changes its calendar.
-# `t` = {'start', 'teach_end', 'exam_start', 'exam_end'}, all date objects (app.py builds it).
-# Study leave = the days between teach_end and exam_start.
+# ---------- [OWNER: Zhi Hui] MMU trimester (W4; W6: 6 dates) ----------
+# The student picks a term or types the dates on Profile, so nothing here goes out of date
+# when MMU changes its calendar.
+# `t` = {'teach_start', 'teach_end', 'study_start', 'study_end', 'exam_start', 'exam_end'}, all date
+# objects (app.py builds it). Days between these ranges (if any) count as a break.
+# W6: the study week is optional. No study week = study_start and study_end are None, and teaching
+# goes straight to exams.
 
 
 def teaching_weeks(t):
     """14 for a normal MMU trimester. A part week at the end counts as a week."""
-    return ((t['teach_end'] - t['start']).days + 7) // 7
+    return ((t['teach_end'] - t['teach_start']).days + 7) // 7
 
 
 def week_number(start, day):
@@ -106,82 +178,51 @@ def week_number(start, day):
 
 
 def check_trimester(t):
-    """'' if the 4 dates are in the right order, otherwise the message to show."""
-    if not t['start'] < t['teach_end']:
+    """'' if the dates are in the right order, otherwise the message to show."""
+    if not t['teach_start'] < t['teach_end']:
         return 'Teaching must end after Week 1 starts.'
-    if not t['teach_end'] < t['exam_start']:
-        return 'Exams must start after teaching ends.'
+    if t['study_start'] is None:                     # W6: no study week
+        if not t['teach_end'] < t['exam_start']:
+            return 'Exams must start after teaching ends.'
+    elif not t['teach_end'] < t['study_start']:
+        return 'The study week must start after teaching ends.'
+    elif not t['study_start'] <= t['study_end']:
+        return 'The study week cannot end before it starts.'
+    elif not t['study_end'] < t['exam_start']:
+        return 'Exams must start after the study week ends.'
     if not t['exam_start'] <= t['exam_end']:
         return 'Exams cannot end before they start.'
     return ''
 
 
+def trimester_phase(t, day):
+    """Which part of the trimester `day` is in: before / teaching / study / break / exam / ended."""
+    if day < t['teach_start']:
+        return 'before'
+    if day <= t['teach_end']:
+        return 'teaching'
+    if t['study_start'] and t['study_start'] <= day <= t['study_end']:   # W6: skipped when there is no study week
+        return 'study'
+    if day < t['exam_start']:
+        return 'break'
+    return 'exam' if day <= t['exam_end'] else 'ended'
+
+
+PHASE_LABELS = {'study': 'Study week', 'break': 'Break', 'exam': 'Final exams', 'ended': 'Trimester ended'}
+
+
 def trimester_status(t, today):
-    """Where today is in the trimester. None if no dates are saved.
-    phase: before / teaching / study / exam / ended."""
+    """Where today is in the trimester. None if no dates are saved."""
     if t is None:
         return None
     weeks = teaching_weeks(t)
-    if today < t['start']:
-        days = (t['start'] - today).days
+    phase = trimester_phase(t, today)
+    if phase == 'before':
+        days = (t['teach_start'] - today).days
         return {'label': f"Trimester starts in {days} day{'s' if days != 1 else ''}", 'percent': 0,
-                'phase': 'before', 'weeks': weeks}
-    if today <= t['teach_end']:
-        week = week_number(t['start'], today)
+                'phase': phase, 'weeks': weeks}
+    if phase == 'teaching':
+        week = week_number(t['teach_start'], today)
         return {'label': f"Week {week} of {weeks}", 'percent': week / weeks * 100,
-                'phase': 'teaching', 'week': week, 'weeks': weeks}
-    if today < t['exam_start']:
-        return {'label': 'Study leave', 'percent': 100, 'phase': 'study', 'weeks': weeks}
-    if today <= t['exam_end']:
-        return {'label': 'Final exams', 'percent': 100, 'phase': 'exam', 'weeks': weeks}
-    return {'label': 'Trimester ended', 'percent': 100, 'phase': 'ended', 'weeks': weeks}
-
-
-# ---------- [OWNER: Zhi Hui] XP and levels (W5) ----------
-
-DAILY_XP_CAP = 150                          # the most XP a student can earn in one day
-JOURNAL_XP = 10                             # XP for the day's journal entry (paid from W7)
-
-
-def xp_needed(level):
-    """XP needed to finish a level: 100 for level 1, 200 for level 2 ..."""
-    return 100 * level
-
-
-def gain_xp(user, amount, today):
-    """Adds XP to `user` (a dict), applies the DAILY CAP and handles level-ups.
-    Returns {'given': XP really added, 'leveled_up': True/False}. The caller saves `user`."""
-    if user['xp_today_date'] != today.isoformat():   # a new day: the cap starts again
-        user['xp_today'] = 0
-        user['xp_today_date'] = today.isoformat()
-
-    given = min(amount, max(0, DAILY_XP_CAP - user['xp_today']))
-    user['xp_today'] += given
-    user['xp'] += given
-
-    leveled_up = False
-    while user['xp'] >= xp_needed(user['level']):   # enough XP: next level, keep the rest
-        user['xp'] -= xp_needed(user['level'])
-        user['level'] += 1
-        leveled_up = True
-    return {'given': given, 'leveled_up': leveled_up}
-
-
-def complete_task(user, task, earned_badges, today):
-    """Reward rules for finishing a task (agreed with Tan). Changes `user` but does not save it.
-    XP is paid only the first time (task['xp_given']), so moving a card back and forth cannot farm XP.
-    Priority x 10 XP, plus 10 for anything that is not a 'Study task'.
-    W5: XP and levels only. W6 adds the streak and badges (earned_badges is used then)."""
-    if task['xp_given']:
-        return {'message': 'Back in Completed. No extra XP for the same task.',
-                'given': 0, 'bursts': 0, 'first_time': False}
-    bonus = 0 if task['type'] == 'Study task' else 10
-    result = gain_xp(user, PRIORITY_WEIGHT[task['priority']] * 10 + bonus, today)
-    if result['leveled_up']:
-        message = f"Level up! You reached level {user['level']}"
-    elif result['given'] < 1:
-        message = 'Task completed. Daily XP cap reached, rest is part of studying.'
-    else:
-        message = f"Task completed. +{result['given']} XP"
-    return {'message': message, 'given': result['given'],
-            'bursts': 4 if result['leveled_up'] else 2, 'first_time': True}
+                'phase': phase, 'week': week, 'weeks': weeks}
+    return {'label': PHASE_LABELS[phase], 'percent': 100, 'phase': phase, 'weeks': weeks}

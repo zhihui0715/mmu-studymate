@@ -3,11 +3,13 @@
 Each member adds checks in their own section.
 W2: Kong's urgency and task_score. W4: Kong's top 3 order, Tan's deadline labels, Zhi Hui's trimester.
 After W4 feedback: Kong's tie rule + no overdue in top 5, Tan's time labels, Zhi Hui's 4 typed dates.
-W5: Kong's stage_multiplier, Zhi Hui's daily XP cap and XP paid once.
+W5: Kong's stage_multiplier.
+W6: Kong's section order (no top 5), Zhi Hui's 6 dates + every terms/*.json file is valid; XP checks removed.
 """
-from datetime import date
+from datetime import date, timedelta
 
 import game
+from data import TERM_DATES, TERMS
 
 
 def close(a, b):
@@ -32,11 +34,8 @@ assert close(game.task_score(ex2, TODAY, stage=1.5), 2.25)
 assert close(game.task_score(ex2, TODAY), 1.5)                  # no stage: no boost
 
 
-# ---------- [OWNER: Kong Fu Sheng] top 5 order (W4, changed after W4 feedback) ----------
-# Same ranking as routes/dashboard.py: game.rank_tasks, overdue tasks left out of the top 5.
-def top5(tasks, today):
-    return [t['name'] for t in game.rank_tasks(tasks, today) if game.days_until(t['due'], today) >= 0][:5]
-
+# ---------- [OWNER: Kong Fu Sheng] order inside the dashboard sections (W4; W6: Top 5 removed) ----------
+# Same ranking as routes/dashboard.py: game.rank_tasks.
 def names(tasks, today):
     return [t['name'] for t in game.rank_tasks(tasks, today)]
 
@@ -47,7 +46,6 @@ pool = [
     {'id': 4, 'name': 'D', 'priority': 'Medium', 'due': '2026-11-30', 'subject_weight': 1.5},  # 2 x 1/11 x 1.5 = 0.27
 ]
 assert names(pool, TODAY) == ['C', 'B', 'A', 'D'], names(pool, TODAY)
-assert top5(pool, TODAY) == ['B', 'A', 'D'], top5(pool, TODAY)        # C is late: not in the top 5
 
 # The supervisor's question: 4 tasks with exactly the same info -> the one added first comes first
 same = [{'id': i, 'name': f'T{i}', 'priority': 'High', 'due': '2026-11-22', 'subject_weight': 1}
@@ -60,10 +58,6 @@ tie = [{'id': 1, 'name': 'P', 'priority': 'High', 'due': '2026-11-22', 'subject_
        {'id': 2, 'name': 'Q', 'priority': 'Low', 'due': '2026-11-20', 'subject_weight': 1}]
 assert close(game.task_score(tie[0], TODAY), game.task_score(tie[1], TODAY))
 assert names(tie, TODAY) == ['Q', 'P'], names(tie, TODAY)
-
-# Only 5 come out of the top 5
-many = [dict(t, id=i, name=f'M{i}') for i, t in enumerate(same * 2)]
-assert len(top5(many, TODAY)) == 5
 
 
 # ---------- [OWNER: Tan Yu Zhe] deadline labels (W4) ----------
@@ -92,63 +86,105 @@ edited = dict(fresh, updated_at='2026-11-21 18:30')
 assert game.describe_task(edited, TODAY)['updated'] == '21 Nov 2026, 18:30'
 
 
-# ---------- [OWNER: Zhi Hui] MMU trimester (W4, changed after W4 feedback) ----------
-# Term 2630 dates, typed in as a student would
-t = {'start': date(2026, 11, 9), 'teach_end': date(2027, 2, 14),
+# ---------- [OWNER: Zhi Hui] MMU trimester (W4; W6: 6 dates) ----------
+# Term 2630 dates, as the Profile page saves them
+t = {'teach_start': date(2026, 11, 9), 'teach_end': date(2027, 2, 14),
+     'study_start': date(2027, 2, 15), 'study_end': date(2027, 2, 17),
      'exam_start': date(2027, 2, 18), 'exam_end': date(2027, 3, 7)}
-assert game.week_number(t['start'], date(2026, 11, 16)) == 2     # schedule check: 16 Nov = Week 2
-assert game.week_number(t['start'], date(2026, 12, 1)) == 4
+assert game.week_number(t['teach_start'], date(2026, 11, 16)) == 2     # schedule check: 16 Nov = Week 2
+assert game.week_number(t['teach_start'], date(2026, 12, 1)) == 4
 assert game.teaching_weeks(t) == 14
-assert game.trimester_status(None, TODAY) is None                # no dates saved
+assert game.trimester_status(None, TODAY) is None                # no trimester saved
 assert game.trimester_status(t, date(2026, 10, 31))['label'] == 'Trimester starts in 9 days'
 assert game.trimester_status(t, date(2026, 11, 8))['label'] == 'Trimester starts in 1 day'
 assert game.trimester_status(t, date(2026, 11, 9))['label'] == 'Week 1 of 14'
 assert game.trimester_status(t, date(2027, 2, 14))['label'] == 'Week 14 of 14'
-assert game.trimester_status(t, date(2027, 2, 15))['label'] == 'Study leave'
-assert game.trimester_status(t, date(2027, 2, 17))['label'] == 'Study leave'
+assert game.trimester_status(t, date(2027, 2, 15))['label'] == 'Study week'
+assert game.trimester_status(t, date(2027, 2, 17))['label'] == 'Study week'
 assert game.trimester_status(t, date(2027, 2, 18))['label'] == 'Final exams'
 assert game.trimester_status(t, date(2027, 3, 7))['label'] == 'Final exams'
 assert game.trimester_status(t, date(2027, 3, 8))['label'] == 'Trimester ended'
 
-# A shorter trimester typed by hand: 7 teaching weeks, no study leave (exams start the next day)
-short = {'start': date(2026, 6, 1), 'teach_end': date(2026, 7, 19),
-         'exam_start': date(2026, 7, 20), 'exam_end': date(2026, 7, 31)}
-assert game.trimester_status(short, date(2026, 7, 19))['label'] == 'Week 7 of 7'
-assert game.trimester_status(short, date(2026, 7, 20))['label'] == 'Final exams'
+# Own dates with a gap: teaching ends 19 Jul, study week 22-24 Jul, exams from 27 Jul -> the gaps are a break
+gap = {'teach_start': date(2026, 6, 1), 'teach_end': date(2026, 7, 19),
+       'study_start': date(2026, 7, 22), 'study_end': date(2026, 7, 24),
+       'exam_start': date(2026, 7, 27), 'exam_end': date(2026, 7, 31)}
+assert game.trimester_status(gap, date(2026, 7, 19))['label'] == 'Week 7 of 7'
+assert game.trimester_status(gap, date(2026, 7, 20))['label'] == 'Break'
+assert game.trimester_status(gap, date(2026, 7, 23))['label'] == 'Study week'
+assert game.trimester_status(gap, date(2026, 7, 25))['label'] == 'Break'
+assert game.trimester_status(gap, date(2026, 7, 27))['label'] == 'Final exams'
 
 # Dates in the wrong order are refused
 assert game.check_trimester(t) == ''
 assert game.check_trimester(dict(t, teach_end=date(2026, 11, 1))) == 'Teaching must end after Week 1 starts.'
-assert game.check_trimester(dict(t, exam_start=date(2027, 2, 1))) == 'Exams must start after teaching ends.'
+assert game.check_trimester(dict(t, study_start=date(2027, 2, 14))) == 'The study week must start after teaching ends.'
+assert game.check_trimester(dict(t, study_end=date(2027, 2, 15), study_start=date(2027, 2, 16))) == \
+    'The study week cannot end before it starts.'
+assert game.check_trimester(dict(t, exam_start=date(2027, 2, 17))) == 'Exams must start after the study week ends.'
 assert game.check_trimester(dict(t, exam_end=date(2027, 2, 17))) == 'Exams cannot end before they start.'
+
+# W6: no study week (the student unticks "This trimester has a study week"): study dates are None,
+# teaching goes straight to exams, and any gap between them is a break
+none = dict(t, study_start=None, study_end=None)
+assert game.check_trimester(none) == ''
+assert game.check_trimester(dict(none, exam_start=date(2027, 2, 14))) == 'Exams must start after teaching ends.'
+assert game.trimester_status(none, date(2027, 2, 14))['label'] == 'Week 14 of 14'
+assert game.trimester_status(none, date(2027, 2, 15))['label'] == 'Break'      # 15-17 Feb: no study week now
+assert game.trimester_status(none, date(2027, 2, 18))['label'] == 'Final exams'
+straight = dict(none, exam_start=date(2027, 2, 15))                           # exams the day after teaching
+assert game.check_trimester(straight) == ''
+assert game.trimester_status(straight, date(2027, 2, 15))['label'] == 'Final exams'
+
+# Every term file in terms/ has its dates in the right order (a broken new file is caught here).
+# A term without a study week leaves study_start and study_end as "".
+for code, term in TERMS.items():
+    days = {f: date.fromisoformat(term[f]) if term[f] else None for f in TERM_DATES}
+    assert term['code'] == code and term['name'], code
+    assert game.check_trimester(days) == '', (code, game.check_trimester(days))
+assert TERMS['2630']['teach_start'] == '2026-11-09'
+assert list(TERMS)[0] == '2630'                                   # newest term first in the list
 
 
 # ---------- [OWNER: Kong Fu Sheng] exam-period weighting (W5) ----------
-# t = the Term 2630 dates above: teaching ends 14 Feb, exams 18 Feb to 7 Mar
+# t = the Term 2630 dates above: teaching ends 14 Feb, study week 15-17 Feb, exams 18 Feb to 7 Mar
 assert game.stage_multiplier(None, TODAY) == 1.0                  # no dates saved
 assert game.stage_multiplier(t, date(2026, 12, 8)) == 1.0         # normal week
 assert game.stage_multiplier(t, date(2027, 1, 25)) == 1.2         # last 3 teaching weeks
-assert game.stage_multiplier(t, date(2027, 2, 16)) == 1.5         # study leave
+assert game.stage_multiplier(t, date(2027, 2, 16)) == 1.5         # study week
 assert game.stage_multiplier(t, date(2027, 3, 7)) == 1.5          # last exam day
 assert game.stage_multiplier(t, date(2027, 3, 8)) == 1.0          # trimester over
 
 
-# ---------- [OWNER: Zhi Hui] XP, daily cap and levels (W5) ----------
-DAY = date(2026, 12, 8)
-student = {'xp': 0, 'level': 1, 'xp_today': 0, 'xp_today_date': ''}
-assert game.gain_xp(student, 60, DAY) == {'given': 60, 'leveled_up': False}
-assert game.gain_xp(student, 60, DAY) == {'given': 60, 'leveled_up': True}    # 120 XP: level 2, 20 left
-assert student['level'] == 2 and student['xp'] == 20 and student['xp_today'] == 120
-assert game.gain_xp(student, 60, DAY)['given'] == 30                         # stops at the cap of 150
-assert game.gain_xp(student, 60, DAY)['given'] == 0
-assert student['xp_today'] == game.DAILY_XP_CAP
-assert game.gain_xp(student, 60, date(2026, 12, 9))['given'] == 60           # next day: cap starts again
+# W6: Dashboard sort buttons (game.sort_tasks). Every order ends with the id, so ties never swap.
+def task(i, priority, due, code):
+    return {'id': i, 'priority': priority, 'due': due, 'subject_code': code, 'subject_weight': 1, 'type': 'Assignment'}
+sample = [task(1, 'Low', '2026-12-10', 'CSP1123'), task(2, 'Critical', '2026-12-20', 'CMT1134'),
+          task(3, 'High', '2026-12-10', 'LAE1113'), task(4, 'Critical', '2026-12-12', 'CSP1123')]
+ids = lambda how: [t['id'] for t in game.sort_tasks(sample, how, TODAY)]
+assert ids('priority') == [4, 2, 3, 1]       # Critical first; same priority: earlier due first
+assert ids('due') == [3, 1, 4, 2]            # earliest first; same date: higher priority first
+assert ids('subject') == [2, 1, 4, 3]        # CMT < CSP < LAE; same subject: earlier due first
+assert ids('smart') == ids('nonsense') == [t['id'] for t in game.rank_tasks(sample, TODAY)]   # default
 
-# A High task pays 3 x 10 + 10 = 40 XP, but only the first time
-fresh = {'xp': 0, 'level': 1, 'xp_today': 0, 'xp_today_date': ''}
-task = {'priority': 'High', 'type': 'Assignment', 'xp_given': 0}
-assert game.complete_task(fresh, task, (), DAY)['given'] == 40
-assert game.complete_task(fresh, dict(task, xp_given=1), (), DAY)['given'] == 0   # moved back and done again
-assert fresh['xp'] == 40
+
+# W6: weekly workload (game.weekly_workload). Each past week has one Medium task due 2 days after that
+# week's start: score 2 x 1/3. Usual = (0.667 x 4) / 4.
+def wtask(i, due, status='todo', finished='', created='2026-10-01 09:00', priority='Medium'):
+    return {'id': i, 'priority': priority, 'due': due.isoformat(), 'subject_weight': 1, 'type': 'Assignment',
+            'status': status, 'finished_on': finished, 'created_at': created}
+past = [wtask(10 + k, TODAY - timedelta(days=7 * k - 2), 'done', (TODAY - timedelta(days=7 * k - 3)).isoformat())
+        for k in range(1, 5)]
+usual = 4 * (2 / 3) / 4
+w = game.weekly_workload(past, TODAY)
+assert w['has_history'] and abs(w['average'] - usual) < 1e-9 and w['level'] == 'Low'     # nothing due now
+heavy = past + [wtask(1, TODAY, priority='Critical'), wtask(2, TODAY + timedelta(days=1), priority='High')]
+assert game.weekly_workload(heavy, TODAY)['level'] == 'High'                               # 4 + 1.5 > 1.5 x usual
+same = past + [wtask(3, TODAY + timedelta(days=2))]
+assert game.weekly_workload(same, TODAY)['level'] == 'Moderate'                            # same as usual
+assert game.weekly_workload([wtask(4, TODAY)], TODAY)['level'] == 'Not enough history'     # no past weeks
+late = [dict(t, created_at=TODAY.isoformat() + ' 08:00') for t in past]                    # added today:
+assert not game.weekly_workload(late, TODAY)['has_history']                               # not in past weeks
+
 
 print('check_mmu.py: all checks passed')
