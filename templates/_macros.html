@@ -1,4 +1,3 @@
-
 {# _macros.html - small HTML pieces more than one page uses.          [OWNER: Tan Yu Zhe] (W4)
    Import:  {% from "_macros.html" import next_field, task_row with context %}
    "with context" lets the macros see `request`. #}
@@ -6,7 +5,8 @@
 {# Hidden field: the page to come back to after a button press (read by helpers.redirect_back). #}
 {% macro next_field() %}<input type="hidden" name="next" value="{{ request.full_path }}" />{% endmacro %}
 
-{# One task as a list row with a tick button (Dashboard top 5 and sections; Calendar later).
+{# One task as a list row with a tick button (Dashboard sections; Calendar later).
+   W6: the priority is a coloured tag (pri p1 to p4), as the supervisor asked.
    `task` must come from describe_all() so it has label, today, done and pw.
    After W4 feedback: overdue label in red, due-today label in amber, no extra warning line. #}
 {% macro task_row(task) %}
@@ -18,6 +18,6 @@
   <div class="t">{{ task.name }}<div class="mu">
       <span class="dot" style="background: {{ task.subject_color }}"></span>{{ task.subject_code }} · {{ task.type }} · <span class="{{ 'od' if task.overdue else 'td' if task.today }}">{{ task.label }}</span>
     </div></div>
-  <span class="pri">{{ task.priority }}</span>
+  <span class="pri p{{ task.pw }}">{{ task.priority }}</span>
 </div>
 {% endmacro %}
