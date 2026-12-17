@@ -15,7 +15,7 @@
   {% endif %}
   <div class="mu">
     <b>Trimester {{ t.foundation }} of 3 · {{ t.name }}</b> · Teaching {{ t.teach_start.strftime('%d %b') }} to {{ t.teach_end.strftime('%d %b') }} ·
-    Study week {{ t.study_start.strftime('%d %b') }} to {{ t.study_end.strftime('%d %b') }} ·
+    {% if t.study_start %}Study week {{ t.study_start.strftime('%d %b') }} to {{ t.study_end.strftime('%d %b') }} ·{% endif %}
     Exams {{ t.exam_start.strftime('%d %b') }} to {{ t.exam_end.strftime('%d %b %Y') }}
   </div>
 </div>
