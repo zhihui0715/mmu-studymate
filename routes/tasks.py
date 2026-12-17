@@ -9,18 +9,18 @@ Pages:  /tasks                  the task list (earliest due date first)
         /tasks/<id>/move        POST: move a card to another column (W4, arrows or drag and drop)
 W3: a plain list. W4: kanban board (To do / In progress / Completed) + deadline labels.
 After W4 feedback: cards show created / updated time (set in database.py).
-W5: search and filters (filter_tasks), week tag on cards, and XP when a task is finished
-    (reward lines in finish_task by Zhi Hui, rules in game.complete_task).
+W5: search and filters (filter_tasks), week tag on cards.
+W6: only the current trimester's subjects and tasks (helpers.current_term_id); XP removed, finishing a
+    task still plays the fireworks and chime; "Due" with a capital D on the cards.
 """
 from datetime import timedelta                   # built-in: "3 days from today"
 
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 import database
-import game                                      # W5: complete_task (XP)
 from data import COLUMN_NAMES, COLUMNS, PRIORITIES, TASK_TYPES
-from helpers import (MAX_EST_HOURS, describe_all, form_text, login_required, parse_date, parse_hours,
-                     redirect_back, reward_effects)
+from helpers import (MAX_EST_HOURS, current_term_id, describe_all, form_text, login_required, parse_date,
+                     parse_hours, redirect_back, reward_effects)
 
 bp = Blueprint('tasks', __name__)                # page names start with 'tasks.'
 
@@ -44,7 +44,7 @@ def filter_tasks(tasks, f):
 def render_tasks(editing=None, form_task=None, error=''):
     """Draws the page. `editing` is None, 'new', or the id of the task being edited."""
     user_id = g.user['id']
-    subjects = database.list_subjects(user_id)
+    subjects = database.list_subjects(user_id, current_term_id())     # W6: this trimester only
     if editing and form_task is None:
         if editing == 'new':
             # sensible defaults: first subject, Medium priority, due in 3 days
@@ -57,7 +57,7 @@ def render_tasks(editing=None, form_task=None, error=''):
     # W5: the filter bar values come from the address, e.g. /tasks?priority=High
     f = {key: request.args.get(key, '').strip() for key in FILTER_KEYS}
     # W4: add labels (describe_all), then split the tasks into the 3 columns by status
-    tasks = filter_tasks(describe_all(database.list_tasks(user_id)), f)
+    tasks = filter_tasks(describe_all(database.list_tasks(user_id, current_term_id())), f)
     board = {column: [t for t in tasks if t['status'] == column] for column in COLUMNS}
     return render_template(
         'tasks.html', board=board, columns=COLUMNS, column_names=COLUMN_NAMES, subjects=subjects,
@@ -101,14 +101,15 @@ def task_save():
     fields['est_hours'] = est_text if est_hours is None else est_hours   # typed text is shown again on an error
 
     # One check per field. The lists TASK_TYPES and PRIORITIES make sure only allowed values are saved.
+    subject_ids = {s['id'] for s in database.list_subjects(user_id, current_term_id())}
     error = ''
     if not fields['name']:
         error = 'Give the task a name.'
     elif parse_date(fields['due']) is None:
         error = 'Choose a valid due date.'
-    elif not database.list_subjects(user_id):
-        error = 'Add a subject first.'
-    elif not database.get_subject(user_id, fields['subject_id']):
+    elif not subject_ids:
+        error = 'Add a subject for this trimester first.'
+    elif fields['subject_id'] not in subject_ids:          # W6: must be one of this trimester's subjects
         error = 'Choose one of your subjects.'
     elif fields['type'] not in TASK_TYPES:
         error = 'Choose a task type from the list.'
@@ -131,16 +132,10 @@ def task_save():
 # ---------- W4: finishing and moving tasks ----------
 
 def finish_task(task):
-    """Marks a task done with today's date and pays the XP the first time.
-    W5 reward lines (Zhi Hui): game.complete_task works out the XP -> database.py saves it."""
-    user = g.user
-    result = game.complete_task(user, task, (), g.today)        # () = no badges yet (W6)
-    database.set_task_status(user['id'], task['id'], 'done', g.today.isoformat(), xp_given=1)
-    if result['first_time']:
-        database.save_progress(user)
-        database.log_xp(user['id'], g.today.isoformat(), result['given'])
-        reward_effects(result['bursts'])         # fireworks + chime on the next page
-    flash(result['message'])
+    """Marks a task done with today's date. W6: no XP any more; a small celebration stays."""
+    database.set_task_status(g.user['id'], task['id'], 'done', g.today.isoformat())
+    reward_effects(2)                            # fireworks + chime on the next page (Zhi Hui, W5)
+    flash('Task completed')
 
 
 @bp.post('/tasks/<int:task_id>/complete')
