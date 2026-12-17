@@ -3,7 +3,7 @@
 W2: mood, what went well, what to improve, study hours. One entry per day; past days editable.
 W4: tasks finished and due on the chosen day (count_done, count_due).
 W5: delete a past day's entry (journal_delete).
-Later: journal XP (W7, with Zhi Hui).
+W6: tasks counts are for the current trimester only (journal XP dropped with XP).
 """
 import math                                      # built-in: isfinite()
 
@@ -11,13 +11,13 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 
 import database
 from data import MOOD_FACES, MOODS
-from helpers import form_text, login_required, parse_date
+from helpers import current_term_id, form_text, login_required, parse_date
 
 bp = Blueprint('journal', __name__)
 
 
 def render_journal(day, entry, error=''):
-    tasks = database.list_tasks(g.user['id'])    # W4: Tan's tasks, for the two counts
+    tasks = database.list_tasks(g.user['id'], current_term_id())   # W4: Tan's tasks, for the two counts (W6: this trimester)
     return render_template('journal.html', day=day, entry=entry or {}, error=error,
                            mood_faces=MOOD_FACES, moods=MOODS,
                            count_done=sum(1 for t in tasks if t['finished_on'] == day),   # finished that day
