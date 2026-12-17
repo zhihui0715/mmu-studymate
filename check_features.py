@@ -1,8 +1,12 @@
 """check_features.py - automatic checks of features.       [OWNER: Kong Fu Sheng and Tan Yu Zhe]
 
 Run before every pull request:  python check_features.py
-W5: Tan's task filters (this file starts here). Planner and Insights checks come later.
+W5: Tan's task filters (this file starts here). W6: Tan's MMU subject list (subject_lists/mmu_subjects.json).
+Planner and Insights checks come later.
 """
+import re
+
+from data import MMU_SUBJECTS
 from routes.tasks import FILTER_KEYS, filter_tasks
 
 
@@ -27,5 +31,17 @@ assert names(subject='1') == ['Lab 3 report', 'Read chapter 4']           # sche
 assert names(q='LAB') == ['Lab 3 report', 'Read chapter 4']               # name or description, any case
 assert names(priority='Low', status='done') == ['Quiz 2']                 # filters work together
 assert names(type='Exam') == []
+
+
+# ---------- [OWNER: Tan Yu Zhe] MMU subject list (W6) ----------
+# subject_lists/mmu_subjects.json holds the 14 Foundation in Computing subjects, each once.
+codes = [s['code'] for s in MMU_SUBJECTS]
+assert len(codes) == 14 and len(set(codes)) == 14, codes
+assert 'CSP1123' in codes                                                  # Mini IT Project
+# Every subject passes the same rules as the Add subject form (a broken new entry is caught here)
+for s in MMU_SUBJECTS:
+    assert s['code'] and s['name'] and s['lecturer'], s
+    assert 0.1 <= s['weight'] <= 3, s
+    assert re.fullmatch(r'#[0-9a-fA-F]{6}', s['color']), s
 
 print('check_features.py: all checks passed')

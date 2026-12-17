@@ -2,7 +2,8 @@
    W3: form + plain list. W4: three columns (To do / In progress / Completed), deadline labels,
    ◀ ▶ buttons and drag and drop (static/js/dragdrop.js). W5 adds the filter bar.
    After W4 feedback: each card shows when it was created and last updated.
-   W5: filter bar (search, subject, priority, type, status) and the trimester week tag on every card. #}
+   W5: filter bar (search, subject, priority, type, status) and the trimester week tag on every card.
+   W6: "Due" with a capital D; subjects and tasks are the current trimester's only. #}
 {% extends "base.html" %}
 {% from "_macros.html" import next_field with context %}
 {% block title %}Tasks{% endblock %}
@@ -15,7 +16,7 @@
   <div class="mu"><span class="dot" style="background: {{ task.subject_color }}"></span>{{ task.subject_code }} · {{ task.type }} · {{ task.priority }}{% if task.est_hours %} · est {{ '%g'|format(task.est_hours) }} h{% endif %}</div>
   {% if task.description %}<div class="ds">{{ task.description }}</div>{% endif %}
   {# deadline label from game.deadline_label; done cards show the day they were finished #}
-  <div class="mu"><span class="{{ 'od' if task.overdue else 'td' if task.today }}">{{ ('Done ' ~ task.finished_on) if task.done and task.finished_on else task.label }}</span> · due {{ task.due }}{% if week_of(task.due) %} ({{ week_of(task.due) }}){% endif %}</div>
+  <div class="mu"><span class="{{ 'od' if task.overdue else 'td' if task.today }}">{{ ('Done ' ~ task.finished_on) if task.done and task.finished_on else task.label }}</span> · Due {{ task.due }}{% if week_of(task.due) %} ({{ week_of(task.due) }}){% endif %}</div>
   {# after W4 feedback: when the card was made and last changed #}
   {% if task.created %}<div class="mu">Created {{ task.created }}{% if task.updated %} · Updated {{ task.updated }}{% endif %}</div>{% endif %}
   <div class="ac row" style="margin-top: 6px">
@@ -57,6 +58,8 @@
     </label>
     <label class="fl">Subject
       <select name="subject_id">{% for s in subjects %}<option value="{{ s.id }}"{% if s.id == form_task.subject_id %} selected{% endif %}>{{ s.code }}</option>{% endfor %}</select>
+      {# W6: the list is empty until the student adds subjects for this trimester #}
+      {% if not subjects %}<span class="mu">No subjects yet. <a href="{{ url_for('subjects.subjects') }}">Add your subjects</a> first.</span>{% endif %}
     </label>
     <label class="fl">Due date<input name="due" type="date" value="{{ form_task.due }}" /></label>
     <label class="fl">Priority

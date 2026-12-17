@@ -1,1 +1,100 @@
-"split default subjects into json files"
+[
+  {
+    "code": "GNB1114",
+    "name": "Introduction to Business Management",
+    "lecturer": "Lecturer",
+    "weight": 1.0,
+    "color": "#9BE15D"
+  },
+  {
+    "code": "CCT1114",
+    "name": "Introduction to Computing Technologies",
+    "lecturer": "Lecturer",
+    "weight": 1.0,
+    "color": "#60A5FA"
+  },
+  {
+    "code": "LCE1113",
+    "name": "Communicative English",
+    "lecturer": "Lecturer",
+    "weight": 1.0,
+    "color": "#F472B6"
+  },
+  {
+    "code": "CMT1114",
+    "name": "Mathematics I",
+    "lecturer": "Lecturer",
+    "weight": 1.0,
+    "color": "#FACC15"
+  },
+  {
+    "code": "CSP1114",
+    "name": "Problem Solving and Program Design",
+    "lecturer": "Lecturer",
+    "weight": 1.0,
+    "color": "#22D3EE"
+  },
+  {
+    "code": "LCT1113",
+    "name": "Critical Thinking",
+    "lecturer": "Lecturer",
+    "weight": 1.0,
+    "color": "#B38BFF"
+  },
+  {
+    "code": "CDS1114",
+    "name": "Digital System",
+    "lecturer": "Lecturer",
+    "weight": 1.0,
+    "color": "#4DA3FF"
+  },
+  {
+    "code": "LEE1113",
+    "name": "Essential English",
+    "lecturer": "Lecturer",
+    "weight": 1.0,
+    "color": "#F9A8D4"
+  },
+  {
+    "code": "CMF1114",
+    "name": "Multimedia Fundamentals",
+    "lecturer": "Lecturer",
+    "weight": 1.0,
+    "color": "#FB923C"
+  },
+  {
+    "code": "CMT1124",
+    "name": "Mathematics II",
+    "lecturer": "Lecturer",
+    "weight": 1.0,
+    "color": "#FDE047"
+  },
+  {
+    "code": "CPP1113",
+    "name": "Physics",
+    "lecturer": "Lecturer",
+    "weight": 1.0,
+    "color": "#FF6B4A"
+  },
+  {
+    "code": "LAE1113",
+    "name": "Academic English",
+    "lecturer": "Lecturer",
+    "weight": 1.0,
+    "color": "#FF7EB6"
+  },
+  {
+    "code": "CMT1134",
+    "name": "Mathematics III",
+    "lecturer": "Lecturer",
+    "weight": 1.0,
+    "color": "#FFB020"
+  },
+  {
+    "code": "CSP1123",
+    "name": "Mini IT Project",
+    "lecturer": "Supervisor",
+    "weight": 1.5,
+    "color": "#00FF9C"
+  }
+]
