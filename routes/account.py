@@ -102,7 +102,9 @@ def render_profile(profile_error='', password_error='', values=None, tri_error='
     t = g.user['trimester']                       # W6: the current trimester, or None
     starting = _starting_new(t)
     if tri_values is None:                        # empty form to start one, the saved values to change it
-        tri_values = {} if starting else {**t, **{f: t[f].isoformat() for f in TERM_DATES}}
+        tri_values = ({'has_study': True} if starting else      # W6: a new form starts with the study week ticked
+                      {**t, **{f: t[f].isoformat() if t[f] else '' for f in TERM_DATES},
+                       'has_study': t['study_start'] is not None})
     past = database.list_terms(g.user['id'])[1:]  # newest first, so [1:] = every trimester before the current one
     return render_template('profile.html', profile_error=profile_error, password_error=password_error,
                            delete_error=delete_error,
@@ -178,7 +180,11 @@ def trimester_save():
     typed = {f: form_text(f, 10) for f in TERM_DATES}
     typed['name'] = form_text('term_name', 30)
     typed['foundation'] = request.form.get('foundation', '')
+    typed['has_study'] = request.form.get('has_study') == '1'   # W6: the study week is optional
+    if not typed['has_study']:
+        typed['study_start'] = typed['study_end'] = ''        # no study week: saved empty
     dates = {f: parse_date(typed[f]) for f in TERM_DATES}
+    needed = [f for f in TERM_DATES if typed['has_study'] or not f.startswith('study')]
     others = {x['name'].lower() for x in database.list_terms(user_id) if starting or x['id'] != t['id']}
     if not typed['name']:
         error = 'Enter your MMU term, e.g. 2710.'
@@ -186,8 +192,8 @@ def trimester_save():
         error = f"You already had trimester {typed['name']}."
     elif typed['foundation'] not in ('1', '2', '3'):
         error = 'Choose Trimester 1, 2 or 3.'
-    elif None in dates.values():                      # a box is empty or not a real date
-        error = 'Fill in all 6 dates.'
+    elif any(dates[f] is None for f in needed):       # a box is empty or not a real date
+        error = 'Fill in all 6 dates.' if typed['has_study'] else 'Fill in the teaching and exam dates.'
     else:
         error = game.check_trimester(dates)
     if error:
