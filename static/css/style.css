@@ -1082,81 +1082,6 @@ a.link-card.warn:hover {
 
 /* ===== W5 ===== */
 
-/* Level card in the right column (Zhi Hui) */
-.level-card {
-  display: grid;
-  gap: 16px;
-  padding: 18px;
-  border-radius: 16px;
-  background:
-    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
-    var(--sf);
-}
-
-.lc-kicker {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--mu);
-}
-
-.lc-level {
-  font-size: 24px;
-  font-weight: 900;
-  line-height: 1.15;
-}
-
-.lc-line {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--mu);
-  margin-bottom: 6px;
-}
-
-.lc-line b {
-  color: var(--tx);
-}
-
-.lc-xp .bar {
-  height: 12px;
-  margin: 0;
-}
-
-.lc-note {
-  margin-top: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--mu);
-}
-
-.lc-stats {
-  border-top: 1px solid var(--ln);
-  padding-top: 14px;
-}
-
-.lc-stat {
-  background: var(--bg);
-  border: 1px solid var(--ln);
-  border-radius: 14px;
-  padding: 10px 12px;
-}
-
-.lc-stat b {
-  display: block;
-  font-size: 18px;
-  font-weight: 900;
-}
-
-.lc-stat small,
-.lc-stat span {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--mu);
-}
-
 /* Delete account button (Zhi Hui) */
 .btn.danger {
   background: var(--dg);
@@ -1183,4 +1108,204 @@ a.link-card.warn:hover {
 
 .flt input[name='q'] {
   grid-column: 1 / -1;
+}
+
+
+/* ===== [OWNER: Kong Fu Sheng] W6: priority tag on each dashboard task (supervisor feedback) =====
+   Same colours as the tick circle (.chk.p1 to .p4), so the priority is easy to spot. */
+.pri.p4,
+.pri.p3,
+.pri.p2,
+.pri.p1 {
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 2px solid currentColor;
+}
+
+.pri.p4 { color: #ff4d6d; }   /* Critical */
+.pri.p3 { color: #ffb020; }   /* High */
+.pri.p2 { color: #4da3ff; }   /* Medium */
+.pri.p1 { color: var(--mu); } /* Low */
+
+
+/* ===== [OWNER: Zhi Hui] W6: Profile trimester list and the tidy date rows =====
+   .term-row = one saved trimester; .term-dates = 3 rows of: label, start date, "to", end date */
+.term-row {
+  padding: 10px 0;
+  border-top: 1px solid var(--ln);
+}
+
+.term-name-row {                    /* Profile form: MMU term, then Foundation 1 / 2 / 3 in one row below */
+  display: grid;
+  gap: 4px;
+}
+
+.pills {                            /* Foundation 1 / 2 / 3: radio buttons that look like soft pills */
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.pills legend {
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.pill input {                       /* hide the round radio dot; the pill shows the choice */
+  position: absolute;
+  opacity: 0;
+}
+
+.pill span {
+  display: inline-block;
+  margin: 0 6px 6px 0;
+  padding: 9px 16px;
+  border: 2px solid var(--ln);
+  border-radius: 99px;
+  background: var(--bg);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pill input:checked + span {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 25%, var(--sf));
+  color: var(--at);
+}
+
+.pill input:focus-visible + span {  /* keyboard users can see where they are */
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.term-dates {
+  display: grid;
+  grid-template-columns: 100px 1fr auto 1fr;
+  gap: 8px 10px;
+  align-items: center;
+  margin: 10px 0 4px;
+}
+
+.term-dates span:not(.mu) {
+  font-weight: 800;
+}
+
+.term-dates input {                 /* same look as the other form boxes (.fl input) */
+  width: 100%;
+  min-width: 0;
+  background: var(--bg);
+  border: 2px solid var(--ln);
+  border-radius: 14px;
+  padding: 9px 12px;
+}
+
+.study-tick {                       /* W6: "This trimester has a study week" spans the whole row */
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.term-dates .study-tick input {     /* a normal tick box, not a date box */
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+.term-dates [hidden] {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .term-dates {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);  /* phones: the label goes on its own line; minmax(0) stops the date boxes overflowing */
+  }
+  .term-dates span:not(.mu) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- [OWNER: Kong Fu Sheng] W6 weekly workload level ---------- */
+.load {
+  padding: 1px 10px;
+  border-radius: 99px;
+  border: 2px solid var(--ln);
+}
+
+.load.high {
+  border-color: #ef4d6b;
+  color: #ef4d6b;
+}
+
+.load.moderate {
+  border-color: #f5a623;
+  color: #c27c00;
+}
+
+.load.low {
+  border-color: var(--accent);
+  color: var(--at);
+}
+
+/* ---------- [OWNER: Kong Fu Sheng] W6 Dashboard sort buttons ---------- */
+.sort-bar {                         /* "Sort by  Smart  Priority  Due date  Subject" */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.chip {
+  padding: 5px 14px;
+  border: 2px solid var(--ln);
+  border-radius: 99px;
+  background: var(--bg);
+  font-weight: 800;
+  text-decoration: none;
+  color: inherit;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+}
+
+.chip.on {                          /* the sort in use */
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 25%, var(--sf));
+  color: var(--at);
+}
+
+/* ---------- [OWNER: Zhi Hui] W6 help notes (Profile, Subjects, Dashboard "How does Smart work?") ---------- */
+.note {
+  margin: 8px 0 12px;
+  padding: 10px 14px;
+  border: 1px dashed var(--ln);
+  border-radius: 14px;
+  background: var(--bg);
+  font-size: .92em;
+}
+
+.note ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.note li {
+  margin-bottom: 4px;
+}
+
+.note p {
+  margin: 6px 0;
+}
+
+.note summary {
+  cursor: pointer;
+}
+
+.note a {
+  font-weight: 800;
 }
