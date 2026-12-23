@@ -6,6 +6,7 @@ Changed a table? Delete instance/studymate.db and run the app again.
 W6: XP removed (users columns, xp_log); trimester_dates became user_terms (the MMU term the student types,
     their Foundation trimester 1-3 and 6 dates, one row per trimester; the newest row is the current one);
     subjects belong to one trimester (term_id); new accounts start with no subjects.
+W7: activity_log table (logins), finished_tasks and journal_days (achievements), journal_since (Insights).
 """
 import sqlite3                              # built-in: talks to SQLite
 from datetime import datetime               # built-in: created / updated time of tasks
@@ -43,6 +44,14 @@ CREATE TABLE IF NOT EXISTS user_terms (
     study_end    TEXT NOT NULL,
     exam_start   TEXT NOT NULL,                           -- final exams
     exam_end     TEXT NOT NULL
+);
+
+-- ===== [OWNER: Zhi Hui] activity log (W7: logins; task actions come in W8) =====
+CREATE TABLE IF NOT EXISTS activity_log (
+    id          INTEGER PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    action      TEXT NOT NULL,                            -- e.g. Logged in
+    created_at  TEXT NOT NULL                             -- e.g. 2026-12-29 14:32
 );
 
 -- ===== [OWNER: Tan Yu Zhe] subjects and tasks =====
@@ -233,6 +242,30 @@ def delete_term(user_id, term_id):
     db.commit()
 
 
+# ---------- [OWNER: Zhi Hui] activity log and achievements (W7) ----------
+
+def log_activity(user_id, action):
+    """Saves one line of the student's history with the time it happened."""
+    db = get_db()
+    db.execute('INSERT INTO activity_log (user_id, action, created_at) VALUES (?, ?, ?)', (user_id, action, _now()))
+    db.commit()
+
+
+def list_activity(user_id, limit=20):
+    """Your own latest activity, newest first."""
+    return _all('SELECT * FROM activity_log WHERE user_id = ? ORDER BY id DESC LIMIT ?', (user_id, limit))
+
+
+def finished_tasks(user_id):
+    """Due and finished dates of every completed task, all trimesters (achievements count them all)."""
+    return _all("SELECT due, finished_on FROM tasks WHERE user_id = ? AND status = 'done'", (user_id,))
+
+
+def journal_days(user_id):
+    """The dates that have a journal entry, e.g. ['2026-12-20', '2026-12-21']."""
+    return [row['day'] for row in _all('SELECT day FROM journal WHERE user_id = ? ORDER BY day', (user_id,))]
+
+
 # ---------- [OWNER: Tan Yu Zhe] subjects ----------
 
 def list_subjects(user_id, term_id):
@@ -355,6 +388,11 @@ def journal_hours_between(user_id, start, end):
     row = _one('SELECT COALESCE(SUM(hours), 0) AS total FROM journal '
                'WHERE user_id = ? AND day BETWEEN ? AND ?', (user_id, start, end))
     return row['total']
+
+
+def journal_since(user_id, since):                              # W7
+    """Mood and hours from the day `since` until now, oldest first (Insights charts)."""
+    return _all('SELECT day, mood, hours FROM journal WHERE user_id = ? AND day >= ? ORDER BY day', (user_id, since))
 
 
 def save_journal_entry(user_id, day, mood, went_well, improve, hours):
