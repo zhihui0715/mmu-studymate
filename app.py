@@ -6,6 +6,7 @@ W4: load_user() also loads the trimester dates into g.user['trimester'].
     After W4 feedback: 4 dates typed by the student instead of 1 (see database.trimester_dates).
 W5: fx and week_of in inject_globals().
 W6: load_user() reads the current trimester (user_terms, 6 dates); XP bar removed.
+W7: three new menu tabs (Calendar, Insights, Achievements).
 Run:  python -m flask run --debug
 """
 import os                                   # built-in: file paths + environment variables
@@ -47,8 +48,11 @@ for blueprint in ALL_BLUEPRINTS:
 NAV_TABS = [
     ('dashboard.dashboard', 'Dashboard'),   # Kong (W3)
     ('tasks.tasks', 'Tasks'),               # Tan (W3)
+    ('dashboard.calendar', 'Calendar'),     # Tan (W7)
     ('subjects.subjects', 'Subjects'),      # Tan
     ('journal.journal', 'Journal'),         # Kong
+    ('insights.analytics', 'Insights'),     # Kong (W7)
+    ('achievements.achievements', 'Achievements'),   # Zhi Hui (W7)
     ('account.profile', 'Profile'),         # Zhi Hui (W3)
 ]
 
