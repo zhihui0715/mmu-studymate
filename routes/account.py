@@ -11,6 +11,7 @@ W6: one trimester at a time. The student types the MMU term (e.g. 2710), picks F
     types 6 dates (teaching, study week, exams). When it has ended, the same card starts the next one and
     the old one is kept as history. No dropdown, no auto detect: for a term in terms/*.json
     (2610, 2620, 2630) typing its name only fills the dates in (static/js/trimester.js).
+W7: every login is saved in the activity log; Profile shows the latest ones.
 Passwords are never stored: generate_password_hash() makes a one-way hash (单向加密).
 """
 import sqlite3                                   # built-in: to catch IntegrityError
@@ -52,6 +53,7 @@ def login():
             if account and check_password_hash(account['password_hash'], password):
                 session.clear()
                 session['uid'] = account['id']   # this browser is now logged in
+                database.log_activity(account['id'], 'Logged in')   # W7
                 return redirect(url_for(AFTER_LOGIN))
             error = 'Wrong email or password.'    # same message: hides which emails exist
     return render_template('login.html', error=error, email=email)
@@ -84,6 +86,7 @@ def signup():
             else:
                 session.clear()
                 session['uid'] = user_id
+                database.log_activity(user_id, 'Signed up')          # W7: signing up also logs in
                 return redirect(url_for(AFTER_LOGIN))
     return render_template('signup.html', error=error, name=name, email=email)
 
@@ -110,7 +113,9 @@ def render_profile(profile_error='', password_error='', values=None, tri_error='
                            delete_error=delete_error,
                            values=values or g.user, known_terms=TERMS, past=past, starting=starting,
                            tri=game.trimester_status(t, g.today), today=g.today,
-                           tri_error=tri_error, tri_values=tri_values)
+                           tri_error=tri_error, tri_values=tri_values,
+                           activity=[{**a, 'time': game.time_label(a['created_at'])}     # W7: latest logins
+                                     for a in database.list_activity(g.user['id'], 5)])
 
 
 def _starting_new(t):
