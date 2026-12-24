@@ -1,4 +1,4 @@
-"""routes/dashboard.py - the Dashboard page.                     [OWNER: Kong Fu Sheng]
+"""routes/dashboard.py - the Dashboard page [OWNER: Kong Fu Sheng] and the Calendar page [OWNER: Tan Yu Zhe]
 
 W3: page shell: greeting, the four task counters (Tan's list_tasks) and the study hours card
     (journal hours = what you studied, task est_hours = what your tasks need).
@@ -13,15 +13,18 @@ W6 (supervisor feedback): Top 5 focus removed; only the 3 sections, each task sh
     new students (trimester first, then subjects). Sort buttons: Smart / Priority / Due date / Subject
     (?sort=, see game.SORTS). Weekly workload: High / Moderate / Low against your own usual week
     (game.weekly_workload, proposal section 6.11).
-This page only READS data, it never changes it.
+W7: the Smart score is shown beside each task when Smart sort is on (Kong). Calendar page: a month with
+    deadline dots, click a day to see its tasks (Tan).
+These pages only READ data, they never change it.
 """
-from datetime import datetime, timedelta         # built-in: the current hour, day maths
+from calendar import monthrange                  # built-in: how many days a month has (W7)
+from datetime import date, datetime, timedelta   # built-in: dates, the current hour, day maths
 
-from flask import Blueprint, g, render_template, request
+from flask import Blueprint, g, render_template, request, url_for
 
 import database
 import game
-from helpers import current_term_id, describe_all, login_required
+from helpers import current_term_id, describe_all, login_required, parse_date
 
 bp = Blueprint('dashboard', __name__)            # page names start with 'dashboard.'
 
@@ -55,6 +58,9 @@ def dashboard():
     if sort not in game.SORT_KEYS:
         sort = 'smart'                           # unknown value in the address bar: use the default
     ranked = game.sort_tasks(open_tasks, sort, g.today, stage)
+    if sort == 'smart':                          # W7: show the number that decides the order
+        for t in ranked:
+            t['score'] = game.task_score(t, g.today, stage)
 
     # W6: weekly workload. All tasks go in (done ones show what the past weeks looked like).
     workload = game.weekly_workload(tasks, g.today, stage)
@@ -90,3 +96,40 @@ def dashboard():
                            sort=sort, sorts=game.SORTS, workload=workload,
                            show_journal_reminder=not database.has_journal_entry(g.user['id'], g.today.isoformat()),
                            trimester=game.trimester_status(g.user['trimester'], g.today))   # W4: None if no dates saved
+
+
+# ---------- [OWNER: Tan Yu Zhe] calendar (W7) ----------
+
+def month_link(year, month, offset, day):
+    """Address of the month `offset` months away (-1 = previous, 1 = next). The chosen day stays chosen."""
+    index = year * 12 + (month - 1) + offset     # months counted in one long line, so Dec + 1 = Jan next year
+    return url_for('dashboard.calendar', y=index // 12, m=index % 12 + 1, day=day)
+
+
+@bp.route('/calendar')
+@login_required
+def calendar():
+    """/calendar?y=2026&m=12&day=2026-12-29 : a month with one dot per task, and the chosen day's tasks."""
+    selected = parse_date(request.args.get('day')) or g.today
+    try:
+        first = date(int(request.args.get('y', selected.year)), int(request.args.get('m', selected.month)), 1)
+    except (ValueError, OverflowError):          # e.g. m=13 typed in the address bar: use the chosen day's month
+        first = selected.replace(day=1)
+
+    tasks = describe_all(database.list_tasks(g.user['id'], current_term_id()))
+    due_on = {}                                  # {'2026-12-29': [task, task], ...}
+    for t in tasks:
+        due_on.setdefault(t['due'], []).append(t)
+
+    cells = []
+    for number in range(1, monthrange(first.year, first.month)[1] + 1):
+        iso = first.replace(day=number).isoformat()
+        cells.append({'number': number, 'iso': iso, 'tasks': due_on.get(iso, []),
+                      'today': iso == g.today.isoformat(), 'selected': iso == selected.isoformat()})
+    day = selected.isoformat()
+    return render_template('calendar.html', first=first, cells=cells, selected=selected,
+                           blanks=first.weekday(),           # empty boxes before day 1 (weeks start on Monday)
+                           day_tasks=due_on.get(day, []),
+                           prev_link=month_link(first.year, first.month, -1, day),
+                           next_link=month_link(first.year, first.month, 1, day),
+                           today_link=url_for('dashboard.calendar', day=g.today.isoformat()))
