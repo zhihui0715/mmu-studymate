@@ -8,7 +8,8 @@
 {# One task as a list row with a tick button (Dashboard sections; Calendar later).
    W6: the priority is a coloured tag (pri p1 to p4), as the supervisor asked.
    `task` must come from describe_all() so it has label, today, done and pw.
-   After W4 feedback: overdue label in red, due-today label in amber, no extra warning line. #}
+   After W4 feedback: overdue label in red, due-today label in amber, no extra warning line.
+   W7 (Kong): the Smart score, only when the page gives the task one (Dashboard with Smart sort). #}
 {% macro task_row(task) %}
 <div class="card task{% if task.done %} done{% endif %}">
   <form method="post" action="{{ url_for('tasks.task_complete', task_id=task.id) }}" style="display: contents">
@@ -18,6 +19,7 @@
   <div class="t">{{ task.name }}<div class="mu">
       <span class="dot" style="background: {{ task.subject_color }}"></span>{{ task.subject_code }} · {{ task.type }} · <span class="{{ 'od' if task.overdue else 'td' if task.today }}">{{ task.label }}</span>
     </div></div>
+  {% if task.score is defined %}<span class="score" title="Smart score = priority × deadline × subject weight">Score {{ '%.2f'|format(task.score) }}</span>{% endif %}
   <span class="pri p{{ task.pw }}">{{ task.priority }}</span>
 </div>
 {% endmacro %}
