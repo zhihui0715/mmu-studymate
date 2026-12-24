@@ -1,0 +1,35 @@
+{# calendar.html - a month of deadlines.                          [OWNER: Tan Yu Zhe]
+   W7: one dot per task on its due date (faded = completed). Click a day to list its tasks below. #}
+{% extends "base.html" %}
+{% from "_macros.html" import task_row with context %}
+{% block title %}Calendar{% endblock %}
+{% block content %}
+<div class="row">
+  <h2>{{ first.strftime('%B %Y') }}</h2>
+  <div>
+    <a class="btn g" href="{{ prev_link }}">Previous</a>
+    <a class="btn g" href="{{ today_link }}">Today</a>
+    <a class="btn g" href="{{ next_link }}">Next</a>
+  </div>
+</div>
+<p class="sub">Each dot is a task due that day, in its subject colour. Faded dots are completed. Click a day to see its tasks.</p>
+
+<div class="cal">
+  {% for name in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}<div class="cal-head">{{ name }}</div>{% endfor %}
+  {% for _ in range(blanks) %}<div></div>{% endfor %}
+  {% for c in cells %}
+  <a class="cal-day{% if c.today %} today{% endif %}{% if c.selected %} sel{% endif %}"
+     href="{{ url_for('dashboard.calendar', y=first.year, m=first.month, day=c.iso) }}#day"
+     aria-label="{{ c.iso }}, {{ c.tasks|length }} task{{ '' if c.tasks|length == 1 else 's' }} due"{% if c.selected %} aria-current="date"{% endif %}>
+    {{ c.number }}
+    <span class="cal-dots">{% for t in c.tasks %}<span class="dot{% if t.done %} old{% endif %}" style="background: {{ t.subject_color }}"></span>{% endfor %}</span>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="row" id="day" style="margin-top: 14px">
+  <h2>{{ selected.day }} {{ selected.strftime('%B %Y') }} <span class="mu">{{ day_tasks|length }}</span></h2>
+  {% if day_tasks %}<a class="btn g" href="{{ url_for('tasks.tasks', day=selected.isoformat()) }}">Open on the task board</a>{% endif %}
+</div>
+<div>{% for task in day_tasks %}{{ task_row(task) }}{% else %}<div class="card mu">Nothing due on this day.</div>{% endfor %}</div>
+{% endblock %}

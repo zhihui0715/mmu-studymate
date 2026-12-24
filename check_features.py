@@ -2,10 +2,12 @@
 
 Run before every pull request:  python check_features.py
 W5: Tan's task filters (this file starts here). W6: Tan's MMU subject list (subject_lists/mmu_subjects.json).
-Planner and Insights checks come later.
+W7: Tan's day filter, Kong's mood and study hours rows. Planner checks come later.
 """
 import re
+from datetime import date
 
+import game
 from data import MMU_SUBJECTS
 from routes.tasks import FILTER_KEYS, filter_tasks
 
@@ -31,6 +33,9 @@ assert names(subject='1') == ['Lab 3 report', 'Read chapter 4']           # sche
 assert names(q='LAB') == ['Lab 3 report', 'Read chapter 4']               # name or description, any case
 assert names(priority='Low', status='done') == ['Quiz 2']                 # filters work together
 assert names(type='Exam') == []
+TASKS[0]['due'], TASKS[1]['due'], TASKS[2]['due'] = '2026-12-29', '2026-12-30', '2026-12-29'
+assert names(day='2026-12-29') == ['Lab 3 report', 'Read chapter 4']      # W7: only tasks due that day
+assert names(day='2026-12-31') == []
 
 
 # ---------- [OWNER: Tan Yu Zhe] MMU subject list (W6) ----------
@@ -43,5 +48,14 @@ for s in MMU_SUBJECTS:
     assert s['code'] and s['name'] and s['lecturer'], s
     assert 0.1 <= s['weight'] <= 3, s
     assert re.fullmatch(r'#[0-9a-fA-F]{6}', s['color']), s
+
+
+# ---------- [OWNER: Kong Fu Sheng] mood and study hours per week (W7) ----------
+# Tue 29 Dec 2026: this week starts Mon 28 Dec
+rows = game.weekly_mood_study([{'day': '2026-12-21', 'mood': 4, 'hours': 2}, {'day': '2026-12-27', 'mood': 3, 'hours': 1.5},
+                               {'day': '2026-12-28', 'mood': 5, 'hours': 1}], date(2026, 12, 29), 3)
+assert [r['label'] for r in rows] == ['14 Dec', '21 Dec', '28 Dec']
+assert [r['mood'] for r in rows] == [None, 3.5, 5]                         # None = no entries that week
+assert [r['hours'] for r in rows] == [0, 3.5, 1]
 
 print('check_features.py: all checks passed')
