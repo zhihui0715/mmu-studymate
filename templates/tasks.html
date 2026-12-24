@@ -3,7 +3,8 @@
    ◀ ▶ buttons and drag and drop (static/js/dragdrop.js). W5 adds the filter bar.
    After W4 feedback: each card shows when it was created and last updated.
    W5: filter bar (search, subject, priority, type, status) and the trimester week tag on every card.
-   W6: "Due" with a capital D; subjects and tasks are the current trimester's only. #}
+   W6: "Due" with a capital D; subjects and tasks are the current trimester's only.
+   W7: "Due on" date box in the filter bar (the Calendar links here with ?day=). #}
 {% extends "base.html" %}
 {% from "_macros.html" import next_field with context %}
 {% block title %}Tasks{% endblock %}
@@ -93,6 +94,7 @@
     <option value="">Any status</option>
     {% for c in columns %}<option value="{{ c }}"{% if filters.status == c %} selected{% endif %}>{{ column_names[c] }}</option>{% endfor %}
   </select>
+  <label class="mu">Due on <input name="day" type="date" value="{{ filters.day }}" /></label>
   <div class="row" style="grid-column: 1 / -1; justify-content: flex-start">
     <button class="btn g">Apply filters</button>
     <a href="{{ url_for('tasks.tasks') }}">Clear</a>

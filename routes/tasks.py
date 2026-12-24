@@ -12,6 +12,7 @@ After W4 feedback: cards show created / updated time (set in database.py).
 W5: search and filters (filter_tasks), week tag on cards.
 W6: only the current trimester's subjects and tasks (helpers.current_term_id); XP removed, finishing a
     task still plays the fireworks and chime; "Due" with a capital D on the cards.
+W7: "day" filter (tasks due on one day), used by the Calendar link.
 """
 from datetime import timedelta                   # built-in: "3 days from today"
 
@@ -24,7 +25,7 @@ from helpers import (MAX_EST_HOURS, current_term_id, describe_all, form_text, lo
 
 bp = Blueprint('tasks', __name__)                # page names start with 'tasks.'
 
-FILTER_KEYS = ('q', 'subject', 'priority', 'type', 'status')    # W5: the boxes of the filter bar
+FILTER_KEYS = ('q', 'subject', 'priority', 'type', 'status', 'day')    # W5: the boxes of the filter bar (W7: day)
 
 
 def filter_tasks(tasks, f):
@@ -38,6 +39,7 @@ def filter_tasks(tasks, f):
         and (not f['priority'] or t['priority'] == f['priority'])
         and (not f['type'] or t['type'] == f['type'])
         and (not f['status'] or t['status'] == f['status'])
+        and (not f['day'] or t['due'] == f['day'])                          # W7: due on this day
     ]
 
 
