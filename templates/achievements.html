@@ -1,0 +1,33 @@
+{# achievements.html - study milestones.                          [OWNER: Zhi Hui]
+   W7: unlocked ones first, then the locked ones with what is still needed. No XP. #}
+{% extends "base.html" %}
+{% block title %}Achievements{% endblock %}
+
+{% macro badge(a) %}
+<div class="card ach{% if not a.done %} locked{% endif %}">
+  <div class="ach-icon" aria-hidden="true">{{ a.icon }}</div>
+  <div class="t">{{ a.title }}
+    <div class="mu">{{ a.text }}</div>
+    {% if a.done %}<div class="ach-done">Unlocked</div>
+    {% else %}
+    <div class="bar"><i style="width: {{ a.percent|round(1) }}%"></i></div>
+    <div class="mu">{{ a.have }} of {{ a.need }} · {{ a.need - a.have }} more to go{% if a.key == 'week5' %} this week{% endif %}</div>
+    {% endif %}
+  </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+<h2>Achievements</h2>
+<p class="sub">Small study milestones, worked out from your finished tasks and your journal.</p>
+
+<h2>Unlocked <span class="mu">{{ unlocked|length }}</span></h2>
+<div class="ach-grid">
+  {% for a in unlocked %}{{ badge(a) }}{% else %}<div class="card mu">Finish your first task to unlock one.</div>{% endfor %}
+</div>
+
+{% if locked %}
+<h2>Still to go <span class="mu">{{ locked|length }}</span></h2>
+<div class="ach-grid">{% for a in locked %}{{ badge(a) }}{% endfor %}</div>
+{% endif %}
+{% endblock %}
