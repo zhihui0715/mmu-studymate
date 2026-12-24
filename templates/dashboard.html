@@ -3,7 +3,8 @@
    After W4 feedback: Top 5 focus (no overdue tasks) + 3 sections with "Show all".
    W5: exam-period note, journal reminder.
    W6 (supervisor feedback): Top 5 focus removed; one line explains the order of the 3 sections and every task
-   shows a priority tag (_macros.task_row). "Finish setting up" card for new students. #}
+   shows a priority tag (_macros.task_row). "Finish setting up" card for new students.
+   W7: Smart score beside each task (Smart sort only), link from the workload card to its chart on Insights. #}
 {% extends "base.html" %}
 {% from "_macros.html" import task_row with context %}
 {% from "_trimester.html" import trimester_box with context %}
@@ -74,7 +75,8 @@
     {% elif workload.level == 'High' %}More than 1.5x your usual week. Start the top tasks early or move what can wait.
     {% elif workload.level == 'Low' %}Under 0.7x your usual week. A good time to get ahead on bigger tasks.
     {% else %}About your usual week.{% endif %}
-    Score = the Smart score of every open task due in the next 7 days, added up.
+    Score = the Smart score of every open or overdue task due by the next 7 days, added up.
+    <a href="{{ url_for('insights.analytics') }}">Compare with your past 4 weeks</a>
   </p>
 </div>
 <br />
