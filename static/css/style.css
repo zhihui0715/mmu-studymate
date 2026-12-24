@@ -1309,3 +1309,101 @@ a.link-card.warn:hover {
 .note a {
   font-weight: 800;
 }
+
+/* ===== W7 ===== */
+
+/* ---------- [OWNER: Kong Fu Sheng] Smart score beside each dashboard task ---------- */
+.score {
+  padding: 1px 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--accent) 16%, var(--sf));
+  color: var(--at);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ---------- [OWNER: Tan Yu Zhe] Calendar page ---------- */
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.cal-head {
+  text-align: center;
+  color: var(--mu);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.cal-day {
+  min-height: 62px;
+  padding: 5px 7px;
+  background: var(--sf);
+  border: 2px solid var(--ln);
+  border-radius: 12px;
+  color: inherit;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.cal-day:hover,
+.cal-day.today {                    /* today: accent border */
+  border-color: var(--accent);
+}
+
+.cal-day.sel {                      /* the chosen day: filled */
+  background: color-mix(in srgb, var(--accent) 22%, var(--sf));
+}
+
+.cal-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.cal-dots .dot {
+  margin: 0;
+}
+
+.dot.old {                          /* completed task */
+  opacity: .35;
+}
+
+/* ---------- [OWNER: Tan Yu Zhe] Achievements page ---------- */
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ach {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0;
+}
+
+.ach-icon {
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.ach.locked .ach-icon {
+  filter: grayscale(1);
+  opacity: .5;
+}
+
+.ach-done {
+  color: var(--at);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* ---------- [OWNER: Tan Yu Zhe] Insights page ---------- */
+canvas[data-chart] {
+  margin: 10px 0;
+}
