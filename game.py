@@ -2,6 +2,7 @@
 
 Shared file: each member edits ONLY their own marked section.
 W6: trimester rules use 6 dates (teach, study week, exams); XP and levels removed.
+W7: workload_history and weekly_mood_study (Kong's Insights charts), achievements (Zhi Hui).
 """
 from datetime import date, datetime, timedelta   # built-in: dates, date + time, day maths (W6 workload)
 
@@ -108,6 +109,17 @@ def weekly_workload(tasks, today, stage=1.0):
     return {'score': score, 'average': average, 'level': level, 'has_history': True}
 
 
+def workload_history(tasks, today, stage=1.0):                  # W7
+    """The bars of the workload chart, oldest first: the past HISTORY_WEEKS weeks, then this week.
+    Each row: {'label', 'score'}. The numbers are the same ones weekly_workload compares."""
+    rows = []
+    for back in range(HISTORY_WEEKS, 0, -1):
+        as_of = today - timedelta(days=7 * back)
+        rows.append({'label': f"{as_of.day} {as_of.strftime('%b')}", 'score': round(past_week_score(tasks, as_of)[0], 2)})
+    rows.append({'label': 'This week', 'score': round(weekly_workload(tasks, today, stage)['score'], 2)})
+    return rows
+
+
 def stage_multiplier(t, today):                                 # W5
     """How much heavy tasks (HEAVY_TYPES) count right now: 1.0 normally, 1.2 in the last 3 teaching
     weeks, 1.5 in the study week and final exams. `t` = the trimester dates, or None if not saved."""
@@ -116,6 +128,23 @@ def stage_multiplier(t, today):                                 # W5
     if today <= t['teach_end']:
         return 1.2 if (t['teach_end'] - today).days < 21 else 1.0
     return 1.5 if today <= t['exam_end'] else 1.0
+
+
+def weekly_mood_study(journal, today, weeks):                   # W7
+    """One row per week (Monday to Sunday), oldest first, for the mood and study hours charts.
+    `journal` = list of {'day', 'mood', 'hours'}. mood = the week's average, or None with no entries."""
+    rows = []
+    for back in range(weeks - 1, -1, -1):
+        monday = week_start(today) - timedelta(weeks=back)
+        days = [(monday + timedelta(days=i)).isoformat() for i in range(7)]
+        entries = [e for e in journal if e['day'] in days]
+        rows.append({
+            'label': f"{monday.day} {monday.strftime('%b')}",
+            'mood': round(sum(e['mood'] for e in entries) / len(entries), 1) if entries else None,
+            'hours': round(sum(e['hours'] for e in entries), 1),
+            'entries': len(entries),
+        })
+    return rows
 
 
 # ---------- [OWNER: Tan Yu Zhe] deadline labels (W4) ----------
@@ -226,3 +255,57 @@ def trimester_status(t, today):
         return {'label': f"Week {week} of {weeks}", 'percent': week / weeks * 100,
                 'phase': phase, 'week': week, 'weeks': weeks}
     return {'label': PHASE_LABELS[phase], 'percent': 100, 'phase': phase, 'weeks': weeks}
+
+
+# ---------- [OWNER: Zhi Hui] achievements (W7) ----------
+# Study milestones, no XP. Nothing is saved: they are worked out each time from the finished tasks
+# (all trimesters) and the journal days.
+EARLY_DAYS = 3               # finished this many days before the due date = early
+
+# (key, icon, title, what to do, how many are needed)
+ACHIEVEMENTS = (
+    ('first', '🌱', 'First step', 'Finish your first task.', 1),
+    ('tasks5', '✅', 'Getting going', 'Finish 5 tasks.', 5),
+    ('tasks20', '🏅', 'Steady worker', 'Finish 20 tasks.', 20),
+    ('tasks50', '🏆', 'Task master', 'Finish 50 tasks.', 50),
+    ('week5', '📅', 'Weekly goal', 'Finish 5 tasks in one week (Monday to Sunday).', 5),
+    ('early', '⏰', 'Early finisher', f'Finish a task {EARLY_DAYS} or more days before it is due.', 1),
+    ('streak7', '📓', 'Journal streak', 'Write your journal 7 days in a row.', 7),
+)
+
+
+def week_start(day):
+    """The Monday of the week `day` is in (weekday(): Monday = 0)."""
+    return day - timedelta(days=day.weekday())
+
+
+def journal_runs(journal_days, today):
+    """(longest run, current run) of journal days in a row. `journal_days` = ISO dates.
+    The current run may end today or yesterday, so it is not lost before today's entry is written."""
+    longest, run, before = 0, 0, None
+    for day in sorted(date.fromisoformat(d) for d in journal_days):
+        run = run + 1 if before and (day - before).days == 1 else 1
+        longest, before = max(longest, run), day
+    return longest, run if before and (today - before).days <= 1 else 0
+
+
+def achievements(tasks, journal_days, today):
+    """Every achievement with how far the student is. `tasks` = finished tasks with due and finished_on.
+    Each row: key, icon, title, text, need, have, done, percent."""
+    finished = [date.fromisoformat(t['finished_on']) for t in tasks if t['finished_on']]
+    per_week = {}                                    # {Monday: tasks finished that week}
+    for day in finished:
+        per_week[week_start(day)] = per_week.get(week_start(day), 0) + 1
+    early = sum(1 for t in tasks if t['finished_on']
+                and (date.fromisoformat(t['due']) - date.fromisoformat(t['finished_on'])).days >= EARLY_DAYS)
+    longest, current = journal_runs(journal_days, today)
+
+    best = {'week5': max(per_week.values(), default=0), 'early': early, 'streak7': longest}
+    now = {'week5': per_week.get(week_start(today), 0), 'early': early, 'streak7': current}
+    rows = []
+    for key, icon, title, text, need in ACHIEVEMENTS:
+        done = best.get(key, len(finished)) >= need  # reached once = stays unlocked
+        have = need if done else now.get(key, len(finished))   # locked: show where the student is now
+        rows.append({'key': key, 'icon': icon, 'title': title, 'text': text, 'need': need, 'have': have,
+                     'done': done, 'percent': have / need * 100})
+    return rows
