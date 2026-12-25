@@ -5,6 +5,7 @@ W2: Kong's urgency and task_score. W4: Kong's top 3 order, Tan's deadline labels
 After W4 feedback: Kong's tie rule + no overdue in top 5, Tan's time labels, Zhi Hui's 4 typed dates.
 W5: Kong's stage_multiplier.
 W6: Kong's section order (no top 5), Zhi Hui's 6 dates + every terms/*.json file is valid; XP checks removed.
+W7: Kong's workload_history, Zhi Hui's achievements.
 """
 from datetime import date, timedelta
 
@@ -185,6 +186,40 @@ assert game.weekly_workload(same, TODAY)['level'] == 'Moderate'                 
 assert game.weekly_workload([wtask(4, TODAY)], TODAY)['level'] == 'Not enough history'     # no past weeks
 late = [dict(t, created_at=TODAY.isoformat() + ' 08:00') for t in past]                    # added today:
 assert not game.weekly_workload(late, TODAY)['has_history']                               # not in past weeks
+
+
+# W7: the workload chart. 4 past weeks (oldest first), then this week = the dashboard card's score.
+bars = game.workload_history(heavy, TODAY)
+assert [b['label'] for b in bars] == ['23 Oct', '30 Oct', '6 Nov', '13 Nov', 'This week']
+assert all(abs(b['score'] - 0.67) < 1e-9 for b in bars[:4])                                # 2 x 1/3 each past week
+assert bars[4]['score'] == round(game.weekly_workload(heavy, TODAY)['score'], 2) == 5.5    # 4 + 1.5
+
+
+# ---------- [OWNER: Zhi Hui] achievements (W7) ----------
+# TODAY is a Friday, so its week is Mon 16 Nov to Sun 22 Nov 2026
+def ftask(finished, due='2026-11-20'):
+    return {'due': due, 'finished_on': finished}
+
+def got(tasks=(), days=(), today=TODAY):
+    return {a['key']: a for a in game.achievements(list(tasks), list(days), today)}
+
+assert game.week_start(TODAY) == date(2026, 11, 16) == game.week_start(date(2026, 11, 22))
+assert not any(a['done'] for a in got().values())                                          # new account
+assert got([ftask('2026-11-20')])['first']['done']
+four = [ftask('2026-11-17')] * 4
+assert got(four)['week5']['have'] == 4 and not got(four)['week5']['done']
+assert got(four + [ftask('2026-11-22')])['week5']['done']                                  # 5th in one week
+assert not got(four + [ftask('2026-11-23')])['week5']['done']                              # Monday = next week
+assert got(four + [ftask('2026-11-22')], today=date(2026, 12, 20))['week5']['done']        # stays unlocked
+assert got([ftask('2026-11-17')])['early']['done']                                         # 3 days early
+assert not got([ftask('2026-11-18')])['early']['done']                                     # only 2
+assert got([ftask('2026-11-20')] * 19)['tasks20']['have'] == 19
+assert got([ftask('2026-11-20')] * 20)['tasks20']['done']
+week = [(TODAY - timedelta(days=i)).isoformat() for i in range(7)]
+assert got(days=week)['streak7']['done']
+assert got(days=week[1:])['streak7']['have'] == 6                                          # not lost before tonight
+assert got(days=week[:3] + week[4:])['streak7']['have'] == 3                               # a missed day breaks it
+assert got(days=week[2:])['streak7']['have'] == 0                                          # last entry 2 days ago
 
 
 print('check_mmu.py: all checks passed')
