@@ -1,0 +1,57 @@
+{# analytics.html - the Insights page.                            [OWNER: Kong Fu Sheng]
+   W7: workload chart, mood chart, study hours chart. The numbers are put in data-* attributes,
+   static/js/charts.js draws them. The same numbers are also in the text, so the page works without Chart.js. #}
+{% extends "base.html" %}
+{% block title %}Insights{% endblock %}
+{% block content %}
+<h2>Workload</h2>
+<p class="sub">This week next to your past 4 weeks. Each bar is that week's Smart scores added up.</p>
+<div class="card">
+  <b>This week: <span class="load {{ workload.level|lower|replace(' ', '-') }}">{{ workload.level }}</span></b>
+  <canvas height="110" role="img" aria-label="Workload score per week" data-chart="bar" data-last="1" data-name="Score"
+          data-labels='{{ history|map(attribute="label")|list|tojson }}'
+          data-values='{{ history|map(attribute="score")|list|tojson }}'
+          {% if workload.has_history %}data-line="{{ workload.average|round(2) }}" data-line-name="Your usual"{% endif %}></canvas>
+  <p class="mu">{% for w in history %}{{ w.label }}: <b>{{ '%.1f'|format(w.score) }}</b>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  {% if workload.has_history %}
+  <p>Your usual is <b>{{ '%.1f'|format(workload.average) }}</b> (the average of the past 4 weeks). This week is
+     <b>{{ '%.1f'|format(workload.score) }}</b>. Above {{ '%.1f'|format(workload.average * high_ratio) }} is High, below
+     {{ '%.1f'|format(workload.average * low_ratio) }} is Low, anything between is Moderate.</p>
+  {% else %}
+  <p class="mu">Not enough history yet. Add tasks for 2 weeks and "your usual" appears here.</p>
+  {% endif %}
+</div>
+<br />
+
+<h2>Mood and study hours</h2>
+<p class="sub">From your daily journal, week by week (Monday to Sunday).</p>
+{% if entries %}
+<div class="card">
+  <b>Average mood (1 to 5)</b>
+  <canvas height="110" role="img" aria-label="Average mood per week" data-chart="line" data-min="1" data-max="5" data-name="Mood"
+          data-labels='{{ weekly|map(attribute="label")|list|tojson }}'
+          data-values='{{ weekly|map(attribute="mood")|list|tojson }}'></canvas>
+</div>
+<div class="card">
+  <b>Study hours</b>
+  <canvas height="110" role="img" aria-label="Study hours per week" data-chart="bar" data-name="Hours"
+          data-labels='{{ weekly|map(attribute="label")|list|tojson }}'
+          data-values='{{ weekly|map(attribute="hours")|list|tojson }}'></canvas>
+</div>
+<div class="card">
+  <b>Week by week</b>
+  {% for w in weekly|reverse %}
+  <div class="row"><span>Week of {{ w.label }}</span>
+    <span class="mu">{% if w.entries %}mood {{ w.mood }} · {{ '%g'|format(w.hours) }} h · {{ w.entries }} day{{ '' if w.entries == 1 else 's' }}{% else %}no entries{% endif %}</span></div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card mu">No journal entries in the last {{ weekly|length }} weeks. Write a few in your <a href="{{ url_for('journal.journal') }}">Journal</a> and the charts fill in.</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{# Chart.js (needs internet). Must load before charts.js #}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}
