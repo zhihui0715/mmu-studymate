@@ -40,10 +40,17 @@
 </div>
 <div class="card">
   <b>Week by week</b>
-  {% for w in weekly|reverse %}
-  <div class="row"><span>Week of {{ w.label }}</span>
-    <span class="mu">{% if w.entries %}mood {{ w.mood }} · {{ '%g'|format(w.hours) }} h · {{ w.entries }} day{{ '' if w.entries == 1 else 's' }}{% else %}no entries{% endif %}</span></div>
-  {% endfor %}
+  <table class="weeks">
+    <tr><th>Week of</th><th>Average mood</th><th>Study hours</th><th>Days written</th></tr>
+    {% for w in weekly|reverse %}
+    <tr{% if not w.entries %} class="mu"{% endif %}>
+      <td>{{ w.label }}</td>
+      <td>{{ w.mood if w.entries else '–' }}</td>
+      <td>{{ '%g h'|format(w.hours) if w.entries else '–' }}</td>
+      <td>{{ w.entries }} of 7</td>
+    </tr>
+    {% endfor %}
+  </table>
 </div>
 {% else %}
 <div class="card mu">No journal entries in the last {{ weekly|length }} weeks. Write a few in your <a href="{{ url_for('journal.journal') }}">Journal</a> and the charts fill in.</div>
