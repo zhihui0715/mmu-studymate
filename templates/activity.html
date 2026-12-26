@@ -1,0 +1,21 @@
+{# activity.html - logins and task actions, day by day.          [OWNER: Zhi Hui] (W7) #}
+{% extends "base.html" %}
+{% block title %}Activity log{% endblock %}
+{% block content %}
+<div class="row">
+  <h2>Activity log</h2>
+  <a class="btn g" href="{{ url_for('account.profile') }}">Back to Profile</a>
+</div>
+<p class="sub">Your latest 100 actions, newest first. Only you can see this.</p>
+
+{% for day in days %}
+<h2>{{ day.label }} <span class="mu">{{ day.rows|length }}</span></h2>
+<div class="card act">
+  {% for a in day.rows %}
+  {# "Completed: Lab report" -> Completed in bold, the task name after it #}
+  {% set what, _, name = a.action.partition(': ') %}
+  <div class="act-row"><span class="mu">{{ a.time }}</span><b>{{ what }}</b><span>{{ name }}</span></div>
+  {% endfor %}
+</div>
+{% else %}<div class="card mu">Nothing yet. Logins and task changes show here.</div>{% endfor %}
+{% endblock %}
