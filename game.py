@@ -2,7 +2,7 @@
 
 Shared file: each member edits ONLY their own marked section.
 W6: trimester rules use 6 dates (teach, study week, exams); XP and levels removed.
-W7: workload_history and weekly_mood_study (Kong's Insights charts), achievements (Zhi Hui).
+W7: workload_history and weekly_mood_study (Kong's Insights charts), achievements and activity log (Zhi Hui).
 """
 from datetime import date, datetime, timedelta   # built-in: dates, date + time, day maths (W6 workload)
 
@@ -309,3 +309,18 @@ def achievements(tasks, journal_days, today):
         rows.append({'key': key, 'icon': icon, 'title': title, 'text': text, 'need': need, 'have': have,
                      'done': done, 'percent': have / need * 100})
     return rows
+
+
+# ---------- [OWNER: Zhi Hui] activity log (W7) ----------
+
+def activity_by_day(rows, today):
+    """Groups the log for the page. `rows` = {'action', 'created_at'}, newest first (the order is kept).
+    Returns [{'label': 'Today' / 'Yesterday' / '21 December 2026', 'rows': [{'time', 'action'}, ...]}, ...]."""
+    names = {today: 'Today', today - timedelta(days=1): 'Yesterday'}
+    days = {}                                        # a dict keeps the order its keys were added in
+    for row in rows:
+        day_text, time_text = row['created_at'].split(' ')        # '2026-12-29 14:32'
+        day = date.fromisoformat(day_text)
+        label = names.get(day, f"{day.day} {day.strftime('%B %Y')}")
+        days.setdefault(label, []).append({'time': time_text, 'action': row['action']})
+    return [{'label': label, 'rows': entries} for label, entries in days.items()]
