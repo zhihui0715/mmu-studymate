@@ -5,7 +5,7 @@ W2: Kong's urgency and task_score. W4: Kong's top 3 order, Tan's deadline labels
 After W4 feedback: Kong's tie rule + no overdue in top 5, Tan's time labels, Zhi Hui's 4 typed dates.
 W5: Kong's stage_multiplier.
 W6: Kong's section order (no top 5), Zhi Hui's 6 dates + every terms/*.json file is valid; XP checks removed.
-W7: Kong's workload_history, Zhi Hui's achievements.
+W7: Kong's workload_history, Zhi Hui's achievements and activity log.
 """
 from datetime import date, timedelta
 
@@ -220,6 +220,15 @@ assert got(days=week)['streak7']['done']
 assert got(days=week[1:])['streak7']['have'] == 6                                          # not lost before tonight
 assert got(days=week[:3] + week[4:])['streak7']['have'] == 3                               # a missed day breaks it
 assert got(days=week[2:])['streak7']['have'] == 0                                          # last entry 2 days ago
+
+
+# ---------- [OWNER: Zhi Hui] activity log (W7) ----------
+log = [{'action': 'Completed: Quiz', 'created_at': '2026-11-20 14:32'}, {'action': 'Logged in', 'created_at': '2026-11-20 09:05'},
+       {'action': 'Logged out', 'created_at': '2026-11-19 22:10'}, {'action': 'Signed up', 'created_at': '2026-11-02 08:00'}]
+days = game.activity_by_day(log, TODAY)
+assert [d['label'] for d in days] == ['Today', 'Yesterday', '2 November 2026']
+assert days[0]['rows'] == [{'time': '14:32', 'action': 'Completed: Quiz'}, {'time': '09:05', 'action': 'Logged in'}]
+assert game.activity_by_day([], TODAY) == []
 
 
 print('check_mmu.py: all checks passed')

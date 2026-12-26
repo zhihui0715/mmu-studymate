@@ -97,11 +97,10 @@
 </details>
 {% endif %}
 
-{# W7: the latest logins, from the activity log #}
-<div class="card">
-  <b>Recent logins</b>
-  {% for a in activity %}<div class="row"><span>{{ a.action }}</span><span class="mu">{{ a.time }}</span></div>
-  {% else %}<div class="mu">Your next login will show here.</div>{% endfor %}
+{# W7: opens the Activity log page #}
+<div class="card row">
+  <div><b>Activity log</b><div class="mu">Your logins and task changes, with the date and time.</div></div>
+  <a class="btn g" href="{{ url_for('activity.activity') }}">View activity</a>
 </div>
 
 <form class="card" method="post" action="{{ url_for('account.password_save') }}" novalidate>

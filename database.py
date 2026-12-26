@@ -6,7 +6,7 @@ Changed a table? Delete instance/studymate.db and run the app again.
 W6: XP removed (users columns, xp_log); trimester_dates became user_terms (the MMU term the student types,
     their Foundation trimester 1-3 and 6 dates, one row per trimester; the newest row is the current one);
     subjects belong to one trimester (term_id); new accounts start with no subjects.
-W7: activity_log table (logins), finished_tasks and journal_days (achievements), journal_since (Insights).
+W7: activity_log table (logins and task actions), finished_tasks and journal_days (achievements), journal_since (Insights).
 """
 import sqlite3                              # built-in: talks to SQLite
 from datetime import datetime               # built-in: created / updated time of tasks
@@ -46,11 +46,11 @@ CREATE TABLE IF NOT EXISTS user_terms (
     exam_end     TEXT NOT NULL
 );
 
--- ===== [OWNER: Zhi Hui] activity log (W7: logins; task actions come in W8) =====
+-- ===== [OWNER: Zhi Hui] activity log (W7: logins and task actions) =====
 CREATE TABLE IF NOT EXISTS activity_log (
     id          INTEGER PRIMARY KEY,
     user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    action      TEXT NOT NULL,                            -- e.g. Logged in
+    action      TEXT NOT NULL,                            -- e.g. Logged in, Completed: Lab report
     created_at  TEXT NOT NULL                             -- e.g. 2026-12-29 14:32
 );
 
@@ -251,7 +251,7 @@ def log_activity(user_id, action):
     db.commit()
 
 
-def list_activity(user_id, limit=20):
+def list_activity(user_id, limit=100):
     """Your own latest activity, newest first."""
     return _all('SELECT * FROM activity_log WHERE user_id = ? ORDER BY id DESC LIMIT ?', (user_id, limit))
 

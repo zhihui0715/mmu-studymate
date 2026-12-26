@@ -12,7 +12,8 @@ After W4 feedback: cards show created / updated time (set in database.py).
 W5: search and filters (filter_tasks), week tag on cards.
 W6: only the current trimester's subjects and tasks (helpers.current_term_id); XP removed, finishing a
     task still plays the fireworks and chime; "Due" with a capital D on the cards.
-W7: "day" filter (tasks due on one day), used by the Calendar link.
+W7: "day" filter (tasks due on one day), used by the Calendar link. Adding, moving, completing and
+    deleting a task is saved in the activity log (Zhi Hui).
 """
 from datetime import timedelta                   # built-in: "3 days from today"
 
@@ -124,6 +125,7 @@ def task_save():
 
     if editing == 'new':
         database.add_task(user_id, fields)
+        database.log_activity(user_id, f"Added: {fields['name']}")                        # W7
         flash('Task added')
     else:
         database.update_task(user_id, editing, fields)
@@ -136,6 +138,7 @@ def task_save():
 def finish_task(task):
     """Marks a task done with today's date. W6: no XP any more; a small celebration stays."""
     database.set_task_status(g.user['id'], task['id'], 'done', g.today.isoformat())
+    database.log_activity(g.user['id'], f"Completed: {task['name']}")                     # W7
     reward_effects(2)                            # fireworks + chime on the next page (Zhi Hui, W5)
     flash('Task completed')
 
@@ -163,12 +166,16 @@ def task_move(task_id):
             finish_task(task)                    # Completed goes through the same path as ticking
         else:
             database.set_task_status(g.user['id'], task_id, status)   # finished_on goes back to ''
+            database.log_activity(g.user['id'], f"Moved to {COLUMN_NAMES[status]}: {task['name']}")   # W7
     return redirect_back('tasks.tasks')
 
 
 @bp.post('/tasks/<int:task_id>/delete')
 @login_required
 def task_delete(task_id):
+    task = database.get_task(g.user['id'], task_id)          # W7: its name, for the activity log
     database.delete_task(g.user['id'], task_id)  # AND user_id = ? inside: only your own
+    if task:
+        database.log_activity(g.user['id'], f"Deleted: {task['name']}")                   # W7
     flash('Task deleted')
     return redirect_back('tasks.tasks')          # back to the list (W4 forms send a 'next' address)
