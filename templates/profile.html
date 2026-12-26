@@ -97,6 +97,12 @@
 </details>
 {% endif %}
 
+{# W7: opens the Activity log page #}
+<div class="card row">
+  <div><b>Activity log</b><div class="mu">Your logins and task changes, with the date and time.</div></div>
+  <a class="btn g" href="{{ url_for('activity.activity') }}">View activity</a>
+</div>
+
 <form class="card" method="post" action="{{ url_for('account.password_save') }}" novalidate>
   <b>Change password</b>
   <label class="fl">Current password<span class="pw"><input name="current" type="password" autocomplete="current-password" /></span></label>
