@@ -1407,3 +1407,60 @@ a.link-card.warn:hover {
 canvas[data-chart] {
   margin: 10px 0;
 }
+
+/* ---------- [OWNER: Zhi Hui] Activity log page ---------- */
+.act {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.act-row {                          /* time | what happened | task name */
+  display: grid;
+  grid-template-columns: 56px 190px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--ln);
+  overflow-wrap: anywhere;
+}
+
+.act-row:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 560px) {         /* phones: the task name goes under the action */
+  .act-row {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 2px 10px;
+  }
+  .act-row span:last-child {
+    grid-column: 2;
+  }
+}
+
+/* ---------- [OWNER: Kong Fu Sheng] Insights "Week by week" table ---------- */
+.weeks {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+}
+
+.weeks th,
+.weeks td {
+  padding: 12px 8px 12px 0;
+  border-bottom: 1px solid var(--ln);
+  text-align: left;
+}
+
+.weeks td {
+  white-space: nowrap;
+}
+
+.weeks th {
+  color: var(--mu);
+  font-size: 13px;
+}
+
+.weeks tr:last-child td {
+  border-bottom: 0;
+}
