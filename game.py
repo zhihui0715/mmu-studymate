@@ -97,7 +97,7 @@ def weekly_workload(tasks, today, stage=1.0):
     this_week = [t for t in tasks if t['status'] != 'done' and days_until(t['due'], today) <= 6]
     score = sum(task_score(t, today, stage) for t in this_week)
     past = [past_week_score(tasks, today - timedelta(days=7 * k)) for k in range(1, HISTORY_WEEKS + 1)]
-    if sum(1 for _, count in past if count) < MIN_HISTORY_WEEKS:
+    if sum(1 for _, count in past if count) < MIN_HISTORY_WEEKS: 
         return {'score': score, 'average': None, 'level': 'Not enough history', 'has_history': False}
     average = sum(week for week, _ in past) / HISTORY_WEEKS
     if score > HIGH_RATIO * average:
