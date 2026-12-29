@@ -1,3 +1,7 @@
+# MMU StudyMate
+ 
+MMU StudyMate helps MMU students stay on top of their studies. Pick your trimester and subjects, add your tasks, see what to work on first, track your trimester week and write a quick daily journal. Built with Flask and SQLite for the Mini IT Project. Weekly updates are in [`progress_log`](progress_log).
+
 ## Features
 
 - **Account** (Done): sign up, log in and edit your profile
