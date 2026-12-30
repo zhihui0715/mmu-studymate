@@ -1,11 +1,11 @@
 """seed_demo.py - fills the demo accounts for the supervisor check.      [OWNER: Zhi Hui]
 
 Run:     python seed_demo.py        (run it again to reset the demo accounts)
-Log in:  demo@studymate.test, steady@studymate.test or relaxed@studymate.test, password demo12345
+Log in:  demo@studymate.test, steady@, relaxed@ or new@studymate.test, password demo12345
 
 W7: one JSON file per account in demo_accounts/, so the data can be changed without touching this code.
 Days in those files count from today (-3 = three days ago, 2 = in two days), so run this on the morning
-of the demo. Only these accounts are touched, real accounts are safe. The data is made up.
+of the demo. W8: a task with "subject": null has no subject. Only these accounts are touched, real accounts are safe. The data is made up.
 """
 from datetime import date, timedelta             # built-in: day maths
 
@@ -21,21 +21,21 @@ SUBJECTS = {s['code']: s for s in MMU_SUBJECTS}
 
 
 def add_trimester(user_id, trimester):
-    """Saves one trimester with its subjects. Returns {subject code: subject id}."""
+    """Saves one trimester with its subjects. Returns (trimester id, {subject code: subject id})."""
     term_id = database.add_term(user_id, trimester['term'], trimester['foundation'], TERMS[trimester['term']])
     for code in trimester['subjects']:
         s = SUBJECTS[code]
         database.add_subject(user_id, term_id, code, s['name'], s['lecturer'], s['weight'], s['color'])
-    return {s['code']: s['id'] for s in database.list_subjects(user_id, term_id)}
+    return term_id, {s['code']: s['id'] for s in database.list_subjects(user_id, term_id)}
 
 
-def add_task(user_id, subject_ids, task, today):
+def add_task(user_id, term_id, subject_ids, task, today):
     """Saves one task, open or completed. Returns its activity log lines as [(time, action), ...]."""
     def stamp(days, clock):
         return f'{today + timedelta(days=days)} {clock}'
 
-    task_id = database.add_task(user_id, {
-        'subject_id': subject_ids[task['subject']], 'name': task['name'], 'description': task['description'],
+    task_id = database.add_task(user_id, term_id, {
+        'subject_id': subject_ids[task['subject']] if task['subject'] else None, 'name': task['name'], 'description': task['description'],
         'type': task['type'], 'due': (today + timedelta(days=task['due'])).isoformat(),
         'priority': task['priority'], 'est_hours': task['hours']})
     lines = [(stamp(task['added'], '09:00'), f"Added: {task['name']}")]
@@ -61,11 +61,11 @@ def seed_account(account, today):
     user_id = database.create_user(account['name'], account['email'], generate_password_hash(PASSWORD))
 
     add_trimester(user_id, account['past_trimester'])            # first = history
-    subject_ids = add_trimester(user_id, account['trimester'])   # newest = the current one
+    term_id, subject_ids = add_trimester(user_id, account['trimester'])   # newest = the current one
 
     log = []
     for task in account['done_tasks'] + account['open_tasks']:
-        log += add_task(user_id, subject_ids, task, today)
+        log += add_task(user_id, term_id, subject_ids, task, today)
 
     for entry in account['journal']:
         day = (today - timedelta(days=entry['days_ago'])).isoformat()
@@ -78,9 +78,17 @@ def seed_account(account, today):
     db.commit()
 
 
+def seed_group():
+    """W8: one group led by the steady account, with an invitation waiting for the busy account."""
+    leader = database.get_user_by_email('steady@studymate.test')
+    invited = database.get_user_by_email('demo@studymate.test')
+    database.add_invite(database.create_group(leader['id'], 'Mini IT Project demo'), invited['id'])
+
+
 def seed(today):
     for account in ACCOUNTS.values():
         seed_account(account, today)
+    seed_group()
 
 
 if __name__ == '__main__':
