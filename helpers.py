@@ -1,6 +1,6 @@
 """helpers.py - small tools the route files share.
 
-Shared file: each member edits ONLY their own marked section.
+Kong or Tan needs a change here? Tell Zhi Hui.
 """
 import math                                 # built-in: isfinite()
 import re                                   # built-in: pattern matching
@@ -9,10 +9,10 @@ from functools import wraps                 # built-in: keeps a function's name 
 
 from flask import g, redirect, request, session, url_for
 
-import game                                 # project file (W4)
+import rules                                # project file (W4)
 
 
-# ---------- [OWNER: Zhi Hui] login and form input ----------
+# ---------- login and form input ----------
 
 def login_required(view):
     """Put @login_required above a route to make it members-only (装饰器 decorator)."""
@@ -33,6 +33,12 @@ def reward_effects(bursts, chime=True):                       # W5
 def is_valid_email(email):
     """something@something.something, at most 254 characters."""
     return bool(re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email)) and len(email) <= 254
+
+
+def is_mmu_email(email):
+    """True for an address at mmu.edu.my or a part of it, e.g. name@student.mmu.edu.my."""
+    # Only plain letters, digits and . _ + - before one @, so nothing can be hidden in the address
+    return bool(re.fullmatch(r'[a-z0-9._+-]+@([a-z0-9-]+\.)*mmu\.edu\.my', email))
 
 
 def parse_date(text):
@@ -67,9 +73,9 @@ def week_of(day_text):                      # W4
     day = parse_date(day_text)
     if t is None or day is None:
         return ''
-    phase = game.trimester_phase(t, day)
+    phase = rules.trimester_phase(t, day)
     if phase == 'teaching':
-        return f"Wk {game.week_number(t['teach_start'], day)}"
+        return f"Wk {rules.week_number(t['teach_start'], day)}"
     return {'study': 'Study week', 'break': 'Break', 'exam': 'Exams'}.get(phase, '')
 
 
@@ -80,7 +86,7 @@ def current_term_id():                      # W6
     return t['id'] if t else None
 
 
-# ---------- [OWNER: Tan Yu Zhe] subject input ----------
+# ---------- subject input ----------
 
 def parse_weight(text):
     """Subject weight: above 0 and at most 3. None if not."""
@@ -91,7 +97,7 @@ def parse_weight(text):
     return weight if 0 < weight <= 3 and math.isfinite(weight) else None   # blocks 'nan' and 'inf'
 
 
-# ---------- [OWNER: Tan Yu Zhe] task input (W3) ----------
+# ---------- task input (W3) ----------
 
 MAX_EST_HOURS = 40                          # the longest study estimate one task may have
 
@@ -109,5 +115,5 @@ def parse_hours(text, low=0.0, high=MAX_EST_HOURS):
 
 
 def describe_all(tasks):                    # W4
-    """Adds the card fields (label, overdue, done, pw) to every task. See game.describe_task."""
-    return [game.describe_task(t, g.today) for t in tasks]
+    """Adds the card fields (label, overdue, done, pw) to every task. See rules.describe_task."""
+    return [rules.describe_task(t, g.today) for t in tasks]
