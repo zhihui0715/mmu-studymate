@@ -1,3 +1,2 @@
 flask>=3.0
-
-# flask version # 
+python-dotenv>=1.0
