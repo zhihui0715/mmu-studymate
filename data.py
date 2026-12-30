@@ -1,6 +1,6 @@
 """data.py - fixed lists that never change while the app runs.
 
-Shared file: each member edits ONLY their own marked section.
+Kong or Tan needs a change here? Tell Zhi Hui.
 W6: MMU terms and subject lists moved out of this file into JSON files (terms/, subject_lists/),
     so a new term or subject list is a new file, not a code change.
 """
@@ -16,12 +16,12 @@ def load_json_folder(folder):
             for path in sorted((HERE / folder).glob('*.json'))}
 
 
-# ---------- [OWNER: Kong Fu Sheng] journal moods ----------
+# ---------- journal moods ----------
 MOODS = ['Rough', 'Meh', 'Okay', 'Good', 'Great']           # mood 1 to 5
 MOOD_FACES = ['😞', '😕', '🙂', '😄', '🤩']
 
 
-# ---------- [OWNER: Tan Yu Zhe] known MMU subjects (W6) ----------
+# ---------- known MMU subjects (W6) ----------
 # subject_lists/mmu_subjects.json: [{"code", "name", "lecturer", "weight", "color"}, ...]
 # The "Add one MMU subject" list. A subject that is not in it, the student types by hand.
 # A new MMU subject = one more entry in the file, no code change.
@@ -36,7 +36,7 @@ COLUMNS = ['todo', 'prog', 'done']
 COLUMN_NAMES = {'todo': 'To do', 'prog': 'In progress', 'done': 'Completed'}
 
 
-# ---------- [OWNER: Zhi Hui] MMU terms (W4, moved to JSON in W6) ----------
+# ---------- MMU terms (W4, moved to JSON in W6) ----------
 # One file per term in terms/, e.g. 2630.json, with code, name and the 6 dates in TERM_DATES.
 # Copy the dates from the MMU Academic Calendar. They only FILL IN the Profile date boxes when the
 # student types that name; any other name (e.g. 2710) is typed with its own dates. No dropdown.
@@ -48,4 +48,11 @@ TERMS = dict(sorted(load_json_folder('terms').items(), reverse=True))   # newest
 MMU_LINKS = {
     'calendar': 'https://www.mmu.edu.my/academic-calendar/',                 # Academic Calendar (ARO)
     'structure': 'https://www.mmu.edu.my/fci/foundation-program-structure/', # FCI Foundation programme structure, per intake
+}
+
+# W8: the theme colours on Profile, all from MMU. key: (name shown, main colour, text colour on top of it)
+THEMES = {
+    'bee': ('MMU Bee green', '#00ff9c', '#04140c'),    # the light ring of the MMU bee (default)
+    'blue': ('MMU blue', '#034da2', '#ffffff'),        # the blue of the MMU logo
+    'red': ('MMU red', '#ed1b24', '#ffffff'),          # the red of the MMU logo
 }
