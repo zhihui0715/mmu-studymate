@@ -1,5 +1,5 @@
 {# landing.html - welcome page before login.                 [OWNER: Zhi Hui]
-   The "facts" strip comes back with Rewards (W6): it needs skins and daily_cap. #}
+   W6: XP, levels and Top 3 wording removed (supervisor feedback: focus on study, not game design). #}
 {% extends "base.html" %}
 {% block title %}Welcome{% endblock %}
 {% block auth %}
@@ -21,10 +21,10 @@
   <section class="hero">
     <div class="hero-text">
       <span class="chip">Made for MMU students</span>
-      <h1>Plan your trimester. Finish your tasks. Level up.</h1>
+      <h1>Plan your trimester. Finish your tasks. Stay on track.</h1>
       <p class="hero-sub">
         MMU StudyMate keeps your assignments, tests and deadlines in one place, tells you what to do first,
-        and turns finished study work into XP, levels and badges.
+        and shows which week of the trimester you are in.
       </p>
       <div class="hero-btns">
         <a class="btn big-btn" href="{{ url_for('account.signup') }}">Create a free account</a>
@@ -49,14 +49,7 @@
         </div>
         <div class="pcol">
           <h3>Completed <span>1</span></h3>
-          <div class="pcard done"><b>Read chapter 3</b><span class="mu"><i class="dot" style="background: #ff7eb6"></i>CMA1123 · Study task</span><span class="mu">+XP earned</span></div>
-        </div>
-      </div>
-      <div class="preview-level">
-        <img class="mascot" src="{{ url_for('static', filename='img/mascot.png') }}" width="54" height="49" alt="" />
-        <div class="grow">
-          <b>Level 1</b> <span class="mu">🔥 3 days</span>
-          <div class="bar"><i style="width: 80%"></i></div>
+          <div class="pcard done"><b>Read chapter 3</b><span class="mu"><i class="dot" style="background: #ff7eb6"></i>CMA1123 · Study task</span><span class="mu">Completed</span></div>
         </div>
       </div>
     </div>
@@ -72,20 +65,20 @@
         <p class="mu">Drag tasks between To do, In progress and Completed. Filter by subject, priority, type, status or date.</p>
       </article>
       <article class="card feat">
-        <h3>Smart "today's focus"</h3>
-        <p class="mu">The dashboard picks your top 3 tasks from deadline, priority and subject weight. Exam weeks count extra.</p>
+        <h3>What to do first</h3>
+        <p class="mu">The dashboard sorts your tasks into overdue, today and upcoming, most important first. Exam weeks count extra.</p>
       </article>
       <article class="card feat">
         <h3>Trimester week tracker</h3>
-        <p class="mu">Set your first day and see which teaching week, study leave or exam period you are in.</p>
+        <p class="mu">Pick your term and see which teaching week, study week or exam period you are in.</p>
       </article>
       <article class="card feat">
         <h3>Study planner</h3>
         <p class="mu">Give each task an estimate and it spreads your study hours over the days before each deadline.</p>
       </article>
       <article class="card feat">
-        <h3>Friends and leaderboard</h3>
-        <p class="mu">Add classmates as friends and compare weekly XP. Your tasks and subjects stay private.</p>
+        <h3>Group projects</h3>
+        <p class="mu">Create a group, and invite classmates by email. Your own tasks stay private.</p>
       </article>
       <article class="card feat">
         <h3>Calendar, journal and insights</h3>
@@ -98,9 +91,9 @@
   <section id="how" class="land-sec">
     <h2>How it works</h2>
     <div class="steps">
-      <div class="card step"><span class="num">1</span><b>Add your subjects and tasks</b><p class="mu">Put in what is due and when. Subjects have colours and weights.</p></div>
+      <div class="card step"><span class="num">1</span><b>Pick your trimester and subjects</b><p class="mu">Choose your term and your trimester's subjects, then add what is due and when.</p></div>
       <div class="card step"><span class="num">2</span><b>Do the top task first</b><p class="mu">Follow the study planner and tick off tasks on your board.</p></div>
-      <div class="card step"><span class="num">3</span><b>Earn XP and level up</b><p class="mu">Your level rises, your streak builds, and badges unlock.</p></div>
+      <div class="card step"><span class="num">3</span><b>See your progress</b><p class="mu">Your journal and dashboard show how your weeks and study hours add up.</p></div>
     </div>
   </section>
 

@@ -6,13 +6,14 @@
   <div class="card ac">
     <div class="stage"><img class="mascot" src="{{ url_for('static', filename='img/mascot.png') }}" width="150" height="135" alt="StudyMate mascot" /></div>
     <h1><img class="mmu-logo big" src="{{ url_for('static', filename='img/mmu-logo.png') }}" alt="MMU" /> StudyMate</h1>
-    <p class="sub">Plan your subjects, beat your deadlines, build your streak.</p>
+    <p class="sub">Plan your subjects, beat your deadlines, keep your journal.</p>
     <form method="post" novalidate>
       <label class="fl">Full name<input name="name" type="text" value="{{ name }}" placeholder="e.g. Ali bin Ahmad" autocomplete="name" /></label>
-      <label class="fl">Email<input name="email" type="email" value="{{ email }}" placeholder="name@student.mmu.edu.my" autocomplete="email" /></label>
+      <label class="fl">{{ 'MMU student email' if mmu_only else 'Email' }}<input name="email" type="email" value="{{ email }}" placeholder="name@student.mmu.edu.my" autocomplete="email" />
+        {% if mmu_only %}<span class="hint">We email you a 6-digit code to check that it is yours.</span>{% endif %}</label>
       {# class="pw" adds the Show / Hide button (static/js/password.js) #}
       <label class="fl">Password<span class="pw"><input name="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" /></span>
-        <span class="hint">8 to 128 characters. Do not reuse your MMU or Gmail password.</span></label>
+        <span class="hint">8 to 128 characters. Make a new one for StudyMate. Do not use your MMU password.</span></label>
       <label class="fl">Confirm password<span class="pw"><input name="password2" type="password" placeholder="Type it again" autocomplete="new-password" /></span></label>
       <div class="err" role="alert">{{ error }}</div>
       <button class="btn wide">Create account</button>
