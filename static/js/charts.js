@@ -34,7 +34,7 @@
         scales: {
           x: { ticks: { color: text }, grid: { display: false } },
           y: { beginAtZero: !d.min, min: d.min ? Number(d.min) : undefined, max: d.max ? Number(d.max) : undefined,
-               ticks: { color: text } },
+               ticks: { color: text, stepSize: d.step ? Number(d.step) : undefined } },   // data-step=1: whole tasks
         },
       },
     });
