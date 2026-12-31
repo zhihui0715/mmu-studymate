@@ -1,1 +1,51 @@
-{# hi #}
+{# group.html - one group and its members.   [OWNER: Zhi Hui]
+   W8: members, invitations, leave and delete. W9 adds the task board and the chat. #}
+{% extends "base.html" %}
+{% from "_macros.html" import avatar with context %}
+{% block title %}{{ group.name }}{% endblock %}
+{% block content %}
+<div class="row">
+  <h2>{{ group.name }}</h2>
+  <a class="btn g" href="{{ url_for('groups.groups') }}">All groups</a>
+</div>
+<p class="sub">{% if leader %}You are the leader: invite classmates and manage the members.{% else %}Only the leader can invite or remove members.{% endif %}</p>
+
+<div class="card grp">
+  <b>Members ({{ members|length }} of {{ max_members }})</b>
+  {% for m in members %}
+  <div class="person">
+    {{ avatar(m.name, m.id) }}
+    <div class="grow">{{ m.name }}{% if m.id == user.id %} (you){% endif %}
+      {# privacy: only the leader sees emails (they typed them to invite) #}
+      {% if leader %}<div class="mu">{{ m.email }}</div>{% endif %}
+      {% if m.status == 'invited' %}<div class="mu">Invited, no answer yet</div>{% endif %}
+    </div>
+    {% if m.role == 'leader' %}<span class="tag">Leader</span>
+    {% elif leader %}
+    <form method="post" action="{{ url_for('groups.remove', group_id=group.id, user_id=m.id) }}"
+          onsubmit="return confirm('Remove this student from the group?')">
+      <button class="del" title="{{ 'Cancel invitation' if m.status == 'invited' else 'Remove' }}" aria-label="Remove {{ m.name }}">✕</button></form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+{% if leader %}
+<form class="card" method="post" action="{{ url_for('groups.invite', group_id=group.id) }}" novalidate>
+  <b>Invite a classmate</b>
+  <label class="fl">Their StudyMate email
+    <input name="email" type="email" maxlength="254" value="{{ invite_email }}" placeholder="name@student.mmu.edu.my" /></label>
+  <div class="err" role="alert">{{ invite_error }}</div>
+  <button class="btn">Invite</button>
+</form>
+{% endif %}
+
+<div class="card row" style="justify-content: flex-start">
+  <form method="post" action="{{ url_for('groups.leave', group_id=group.id) }}" onsubmit="return confirm('Leave this group?')">
+    <button class="btn g">Leave group</button></form>
+  {% if leader %}
+  <form method="post" action="{{ url_for('groups.delete', group_id=group.id) }}" onsubmit="return confirm('Delete this group?')">
+    <button class="btn danger">Delete group</button></form>
+  {% endif %}
+</div>
+{% endblock %}
