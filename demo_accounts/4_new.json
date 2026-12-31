@@ -1,0 +1,17 @@
+{
+  "about": "New student: no past weeks yet, workload Not enough history.",
+  "name": "Demo New",
+  "email": "new@studymate.test",
+  "past_trimester": {"term": "2620", "foundation": 1, "subjects": ["CMT1114", "CCT1114"]},
+  "trimester": {"term": "2630", "foundation": 2, "subjects": ["CMT1124", "CSP1114"]},
+  "open_tasks": [
+    {"name": "Matrices tutorial", "subject": "CMT1124", "type": "Assignment", "priority": "High", "hours": 2, "added": -1, "due": 2, "status": "todo", "description": "Tutorial 7: inverse matrices."},
+    {"name": "Python loops exercise", "subject": "CSP1114", "type": "Assignment", "priority": "Medium", "hours": 2, "added": -1, "due": 4, "status": "todo", "description": "for and while loops, 8 questions."},
+    {"name": "Renew library books", "subject": null, "type": "Study task", "priority": "Low", "hours": 0, "added": -1, "due": 5, "status": "todo", "description": "Not for any subject."}
+  ],
+  "done_tasks": [],
+  "journal": [
+    {"days_ago": 2, "mood": 3, "hours": 1, "went_well": "First week of using StudyMate", "improve": "Write every day"},
+    {"days_ago": 1, "mood": 4, "hours": 1.5, "went_well": "Finished my Maths notes", "improve": "Sleep earlier"}
+  ]
+}

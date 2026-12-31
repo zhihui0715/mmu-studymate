@@ -9,15 +9,38 @@
 {% block content %}
 <h2>Profile</h2>
 <p class="sub">Keep your details up to date.</p>
+{# three short tabs instead of one long page: /profile?tab=trimester #}
+<div class="sort-bar tabs-row">
+  {% for key, label in [('details', 'Details'), ('trimester', 'Trimester'), ('security', 'Security')] %}
+  <a class="chip{% if tab == key %} on{% endif %}" href="{{ url_for('account.profile', tab=key) }}">{{ label }}</a>
+  {% endfor %}
+</div>
 
+{% if tab == 'details' %}
 <form class="card" method="post" action="{{ url_for('account.profile_save') }}" novalidate>
   <label class="fl">Full name<input name="name" maxlength="60" value="{{ values.name }}" /></label>
-  <label class="fl">Email<input name="email" type="email" maxlength="254" value="{{ values.email }}" /></label>
+  {# plain text, not a box: the email is the login and nobody can change it #}
+  <div class="fl">Email
+    <div class="fixed">{{ user.email }}{% if user.verified %} <span class="tag">Verified</span>{% endif %}</div>
+    <span class="mu">This is your login email. It cannot be changed.</span>
+  </div>
   <label class="fl">Course<input name="course" maxlength="120" value="{{ values.course }}" /></label>
   <div class="err" role="alert">{{ profile_error }}</div>
   <button class="btn wide">Save profile</button>
 </form>
 
+{# W8: theme colour. Every button sends its own value, so one click saves it #}
+<form class="card" id="theme" method="post" action="{{ url_for('account.set_theme') }}">
+  <b>Theme colour</b>
+  <div class="themes">
+    {% for key, t in themes.items() %}
+    <button class="theme{% if key == user.theme %} on{% endif %}" name="theme" value="{{ key }}"{% if key == user.theme %} aria-pressed="true"{% endif %}>
+      <span style="background: {{ t[1] }}; color: {{ t[2] }}">{{ '✓' if key == user.theme }}</span>{{ t[0] }}</button>
+    {% endfor %}
+  </div>
+</form>
+
+{% elif tab == 'trimester' %}
 {# ===== W4: trimester card (W6: one trimester at a time, typed by hand) ===== #}
 <form class="card" method="post" action="{{ url_for('account.trimester_save') }}" novalidate>
   <b>{{ 'Start your next trimester' if tri and starting else 'Set up your trimester' if starting else 'Your trimester' }}</b>
@@ -74,7 +97,7 @@
       <li><b>Dates</b>: open the <a href="{{ mmu_links.calendar }}" target="_blank" rel="noopener">MMU Academic Calendar ↗</a>,
         find your term and copy Teaching &amp; Learning Activities, Study Leave and Final Examination.
         No Study Leave in your term? Untick "This trimester has a study week".
-        For 2610, 2620 and 2630 the dates fill in by themselves when you type the term.</li>
+        {% if known_terms %}For {{ known_terms|join(', ') }} the dates fill in by themselves when you type the term.{% endif %}</li>
     </ul>
   </div>
   <div class="err" role="alert">{{ tri_error }}</div>
@@ -92,15 +115,16 @@
 <details class="card">
   <summary><b>Past trimesters ({{ past|length }})</b></summary>
   {% for term in past %}
-  <div class="term-row"><b>Trimester {{ term.foundation }} of 3 · {{ term.name }}</b> <span class="mu">· {{ term.teach_start }} to {{ term.exam_end }}</span></div>
+  <div class="term-row"><b>Trimester {{ term.foundation }} of 3 · {{ term.name }}</b> <span class="mu">· {{ term.teach_start|nice_date }} to {{ term.exam_end|nice_date }}</span></div>
   {% endfor %}
 </details>
 {% endif %}
 
-{# W7: opens the Activity log page #}
+{% else %}
+{# W7: logins and task actions have their own page (routes/activity.py) #}
 <div class="card row">
-  <div><b>Activity log</b><div class="mu">Your logins and task changes, with the date and time.</div></div>
-  <a class="btn g" href="{{ url_for('activity.activity') }}">View activity</a>
+  <div><b>Activity log</b><div class="mu">Your logins and task actions, with the date and time.</div></div>
+  <a class="btn g" href="{{ url_for('activity.activity') }}">Open activity log</a>
 </div>
 
 <form class="card" method="post" action="{{ url_for('account.password_save') }}" novalidate>
@@ -121,6 +145,7 @@
   <div class="err" role="alert">{{ delete_error }}</div>
   <button class="btn wide danger">Delete my account</button>
 </form>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}

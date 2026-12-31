@@ -1,1 +1,43 @@
-{# hi #}
+{# groups.html - your groups, invitations and the new group form.  [OWNER: Zhi Hui] #}
+{% extends "base.html" %}
+{% from "_macros.html" import avatar with context %}
+{% block title %}Groups{% endblock %}
+{% block content %}
+<h2>Groups</h2>
+<p class="sub">Make a group with your classmates for a project. Your own tasks, subjects and journal stay private.</p>
+
+{% for i in invites %}
+<form class="card row" method="post" action="{{ url_for('groups.answer', group_id=i.id) }}">
+  <div><b>{{ i.leader }} invited you to {{ i.name }}</b><div class="mu">Members see each other's name. Only the leader sees your email.</div></div>
+  <span><button class="btn" name="answer" value="accept">Accept</button>
+    <button class="btn g" name="answer" value="decline">Decline</button></span>
+</form>
+{% endfor %}
+
+{# <details> opens and closes with the arrow, no JavaScript needed #}
+{% for p in groups %}
+<details class="card grp">
+  <summary>
+    {{ avatar(p.name, p.id) }}
+    <span class="grow"><b>{{ p.name }}</b>
+      <span class="mu line">{{ p.members }} member{{ '' if p.members == 1 else 's' }}{% if p.role == 'leader' %} · You are the leader{% endif %}</span></span>
+    <span class="arrow" aria-hidden="true"></span>
+  </summary>
+  {% for m in p.people %}
+  <div class="person">{{ avatar(m.name, m.id) }}<span class="grow">{{ m.name }}{% if m.id == user.id %} (you){% endif %}</span>
+    {% if m.role == 'leader' %}<span class="tag">Leader</span>{% endif %}</div>
+  {% endfor %}
+  <div class="row" style="justify-content: flex-start; margin-top: 10px">
+    <a class="btn" href="{{ url_for('groups.group', group_id=p.id) }}">Open group</a>
+  </div>
+</details>
+{% else %}
+<div class="card mu">You are not in a group yet. Create one below, or ask your group leader to invite your email.</div>
+{% endfor %}
+
+<form class="card" method="post" action="{{ url_for('groups.group_new') }}">
+  <b>New group</b>
+  <label class="fl">Group name<input name="name" maxlength="60" placeholder="e.g. Mini IT Project G08" required /></label>
+  <br /><button class="btn">Create group</button>
+</form>
+{% endblock %}

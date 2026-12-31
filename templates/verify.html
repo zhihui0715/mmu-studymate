@@ -1,1 +1,24 @@
-{# hi #}
+{# verify.html - type the 6-digit code from the email.            [OWNER: Zhi Hui] #}
+{% extends "base.html" %}
+{% block title %}Check your email{% endblock %}
+{% block auth %}
+<div class="au">
+  <div class="card ac">
+    <h1>Check your email</h1>
+    <p class="sub">Enter the 6-digit code we sent to<br /><b>{{ email }}</b></p>
+    <form method="post" novalidate>
+      {# One real input on top of six drawn boxes. The CSS (.code6) puts each number in the middle of a box,
+         so typing, deleting and pasting a code all work without JavaScript #}
+      <div class="code6">
+        {% for _ in range(6) %}<span></span>{% endfor %}
+        <input name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="6-digit code" autofocus />
+      </div>
+      <p class="mu">The code works for {{ minutes }} minutes. Not there? Look in Junk.</p>
+      <div class="err" role="alert">{{ error }}</div>
+      <button class="btn wide">Verify</button>
+    </form>
+    <form method="post" action="{{ url_for('verify.resend') }}"><span class="mu">No email?</span> <button class="link-btn">Send a new code</button></form>
+    <form method="post" action="{{ url_for('verify.cancel') }}"><span class="mu">Wrong email?</span> <button class="link-btn">Go back</button></form>
+  </div>
+</div>
+{% endblock %}

@@ -1,18 +1,14 @@
-# =========================
-# Python Bytecode & Cache
-pycache/ # an automatically generated folder in Python that stores compiled bytecode files (.pyc) to speed up module loading
+# Python cache folder
+__pycache__/
 *.pyc
 
-# =========================
 # Virtual Environment
 .venv/
+venv/
 
-# =========================
-# Flask Instance & Database
+# Flask instance and database
 instance/
 *.db
 
-# =========================
-# Environment Variables (Secrets & API Keys)
+# Secrets, never on GitHub
 .env
-

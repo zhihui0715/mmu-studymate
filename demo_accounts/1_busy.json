@@ -5,6 +5,7 @@
   "past_trimester": {"term": "2620", "foundation": 2, "subjects": ["CMT1124", "CSP1114", "LCE1113"]},
   "trimester": {"term": "2630", "foundation": 3, "subjects": ["CMT1134", "CPP1113", "LAE1113", "CSP1123"]},
   "open_tasks": [
+    {"name": "Club meeting notes", "subject": null, "type": "Assignment", "priority": "Medium", "hours": 0, "added": -1, "due": 4, "status": "todo", "description": "Not for any subject. Send the notes to the club."},
     {"name": "Physics worksheet 7", "subject": "CPP1113", "type": "Assignment", "priority": "Low", "hours": 1, "added": -6, "due": -1, "status": "todo", "description": "Questions 1 to 10 on electric fields."},
     {"name": "English reflection", "subject": "LAE1113", "type": "Assignment", "priority": "Medium", "hours": 1, "added": -4, "due": 0, "status": "prog", "description": "300 words about the group discussion."},
     {"name": "English reading quiz", "subject": "LAE1113", "type": "Quiz", "priority": "Low", "hours": 1, "added": -4, "due": 1, "status": "todo", "description": "Read chapter 5 first. 10 questions online."},
