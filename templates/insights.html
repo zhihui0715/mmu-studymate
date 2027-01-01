@@ -1,6 +1,7 @@
-{# analytics.html - the Insights page.                            [OWNER: Kong Fu Sheng]
+{# insights.html - the Insights page.                             [OWNER: Kong Fu Sheng]
    W7: workload chart, mood chart, study hours chart. The numbers are put in data-* attributes,
-   static/js/charts.js draws them. The same numbers are also in the text, so the page works without Chart.js. #}
+   static/js/charts.js draws them. The same numbers are also in the text, so the page works without Chart.js.
+   W8: tasks finished per day, finished per subject, mood comparison sentence. #}
 {% extends "base.html" %}
 {% block title %}Insights{% endblock %}
 {% block content %}
@@ -23,9 +24,42 @@
 </div>
 <br />
 
+<h2>Task progress</h2>
+<p class="sub">Tasks you finished in the last 7 days, and how much of each subject is done this trimester.</p>
+{% if progress.per_subject %}
+<div class="card">
+  <b>Tasks finished per day</b>
+  <canvas height="110" role="img" aria-label="Tasks finished per day" data-chart="bar" data-name="Tasks" data-step="1"
+          data-labels='{{ progress.per_day|map(attribute="label")|list|tojson }}'
+          data-values='{{ progress.per_day|map(attribute="done")|list|tojson }}'></canvas>
+  <p class="mu">{% for d in progress.per_day %}{{ d.label }}: <b>{{ d.done }}</b>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+</div>
+<div class="card">
+  <b>Finished per subject</b>
+  {% for s in progress.per_subject %}
+  <div class="row" style="margin-top: 8px"><span>{{ s.code }}</span><span class="mu">{{ s.done }} of {{ s.total }} tasks · {{ s.percent }}%</span></div>
+  <div class="bar"><i style="width: {{ s.percent }}%"></i></div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card mu">No tasks this trimester yet. Add some on the <a href="{{ url_for('tasks.tasks') }}">Tasks</a> page.</div>
+{% endif %}
+<br />
+
 <h2>Mood and study hours</h2>
 <p class="sub">From your daily journal, week by week (Monday to Sunday).</p>
 {% if entries %}
+{# never a guess: rules.mood_insight needs at least 3 days on each side #}
+<div class="card">
+  {% if insight %}
+  <b>On days with {{ '%g'|format(high_hours) }} or more study hours, your mood averaged {{ insight.long_mood }} out of 5.</b>
+  <div class="mu">On shorter days it averaged {{ insight.short_mood }} ({{ insight.long_days }} long days, {{ insight.short_days }} shorter days).
+    This is a pattern in your own entries. It does not prove that one causes the other.</div>
+  {% else %}
+  <b>Not enough days to compare your mood yet.</b>
+  <div class="mu">You need at least 3 days with {{ '%g'|format(high_hours) }} or more study hours and 3 days with fewer.</div>
+  {% endif %}
+</div>
 <div class="card">
   <b>Average mood (1 to 5)</b>
   <canvas height="110" role="img" aria-label="Average mood per week" data-chart="line" data-min="1" data-max="5" data-name="Mood"
