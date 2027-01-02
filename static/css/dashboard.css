@@ -1,1 +1,96 @@
-/*hi*/
+/* dashboard.css - the Dashboard page.   [OWNER: Kong Fu Sheng] */
+
+/* ===== after W4 feedback: clickable counter cards ===== */
+a.link-card {                       /* each counter jumps to its section (or the Completed column) */
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+a.link-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+a.link-card.warn:hover {
+  border-color: var(--dg);          /* Overdue: red border */
+}
+
+/* ===== W6: priority tag on each dashboard task (supervisor feedback) =====
+   Same colours as the tick circle (.chk.p1 to .p4), so the priority is easy to spot. */
+.pri.p4,
+.pri.p3,
+.pri.p2,
+.pri.p1 {
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 2px solid currentColor;
+}
+
+.pri.p4 { color: #ff4d6d; }   /* Critical */
+.pri.p3 { color: #ffb020; }   /* High */
+.pri.p2 { color: #4da3ff; }   /* Medium */
+.pri.p1 { color: var(--mu); } /* Low */
+
+/* ---------- W6 weekly workload level ---------- */
+.load {
+  padding: 1px 10px;
+  border-radius: 99px;
+  border: 2px solid var(--ln);
+}
+
+.load.high {
+  border-color: #ef4d6b;
+  color: #ef4d6b;
+}
+
+.load.moderate {
+  border-color: #f5a623;
+  color: #c27c00;
+}
+
+.load.low {
+  border-color: var(--accent);
+  color: var(--at);
+}
+
+/* ---------- W6 Dashboard sort buttons ---------- */
+.sort-bar {                         /* "Sort by  Smart  Priority  Due date  Subject" */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.chip {
+  padding: 5px 14px;
+  border: 2px solid var(--ln);
+  border-radius: 99px;
+  background: var(--bg);
+  font-weight: 800;
+  text-decoration: none;
+  color: inherit;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+}
+
+.chip.on {                          /* the sort in use */
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 25%, var(--sf));
+  color: var(--at);
+}
+
+/* ---------- Smart score beside each dashboard task ---------- */
+.score {
+  padding: 1px 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--accent) 16%, var(--sf));
+  color: var(--at);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
