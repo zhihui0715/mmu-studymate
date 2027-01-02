@@ -1,1 +1,74 @@
-{# hi #}
+{# planner.html - the next 14 days as a study schedule.            [OWNER: Kong Fu Sheng]
+   W8: the plan comes from rules.plan_study. Hours per day is a normal GET form (/planner?hours=2). #}
+{% extends "base.html" %}
+{% block title %}Planner{% endblock %}
+{% block content %}
+<h2>Planner</h2>
+<p class="sub">Your deadlines turned into a schedule for the next 14 days. Add an estimated study time to a task and it appears here.</p>
+
+<form class="card" method="get" action="{{ url_for('planner.planner') }}">
+  <div class="row" style="justify-content: flex-start; align-items: flex-end; flex-wrap: wrap">
+    <label class="fl" style="max-width: 260px">Hours you can study per day
+      <input name="hours" type="number" min="1" max="12" step="0.5" value="{{ '%g'|format(daily) }}" />
+    </label>
+    <button class="btn g">Update plan</button>
+  </div>
+  <div class="mu" style="margin-top: 6px">Tasks with the earliest deadline get the earliest slots.</div>
+</form>
+
+<div class="g4" style="margin: 12px 0">
+  <div class="card"><div class="n">{{ '%g'|format(planned_hours) }}</div><div class="mu">Hours planned</div></div>
+  <div class="card"><div class="n{{ ' w' if plan.short }}">{{ plan.short|length }}</div><div class="mu">Tasks that do not fit</div></div>
+  <div class="card"><div class="n">{{ plan.unplanned|length }}</div><div class="mu">Tasks with no estimate</div></div>
+</div>
+
+{% if plan.short %}
+<div class="card">
+  <b class="od">These tasks need more time than your daily limit allows</b>
+  {% for row in plan.short %}
+  <div class="mu">{{ row.task.subject_code }} · {{ row.task.name }}: {{ '%g'|format(row.hours) }} h short before {{ row.task.due|nice_date }}. Study more per day or start earlier.</div>
+  {% endfor %}
+</div>
+<br />
+{% endif %}
+
+<h2>Schedule</h2>
+{% for day in busy %}
+<div class="card{{ ' me' if day.is_today }}">
+  <div class="row">
+    <b>{{ day.label }}{% if day.is_today %} (today){% endif %}</b>
+    <span class="mu">{{ '%g'|format(day.total) }} h</span>
+  </div>
+  {% for item in day.slots %}
+  <div class="row" style="margin-top: 6px">
+    <span><span class="dot" style="background: {{ item.task.subject_color }}"></span>{{ item.task.subject_code }} · {{ item.task.name }}
+      <span class="mu">(due {{ item.task.due|nice_date }})</span></span>
+    <span class="mu">{{ '%g'|format(item.hours) }} h</span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card mu">Nothing to plan. Open a task, set its estimated study time, and the planner fills this in.</div>
+{% endfor %}
+
+{% if plan.later %}
+<h2>Later</h2>
+<div class="card">
+  {% for row in plan.later %}
+  <div class="row"><span><span class="dot" style="background: {{ row.task.subject_color }}"></span>{{ row.task.subject_code }} · {{ row.task.name }}</span>
+    <span class="mu">due {{ row.task.due|nice_date }} · {{ '%g'|format(row.hours) }} h</span></div>
+  {% endfor %}
+  <div class="mu" style="margin-top: 6px">These are due after the next 14 days. They join the schedule when their deadline gets closer.</div>
+</div>
+{% endif %}
+
+{% if plan.unplanned %}
+<h2>No estimate yet</h2>
+<div class="card">
+  {% for task in plan.unplanned %}
+  <div class="row"><span><span class="dot" style="background: {{ task.subject_color }}"></span>{{ task.subject_code }} · {{ task.name }}</span>
+    <a href="{{ url_for('tasks.tasks', edit=task.id) }}">Add estimate</a></div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

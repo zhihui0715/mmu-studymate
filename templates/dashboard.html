@@ -18,10 +18,10 @@
 <div class="card row">
   {% if setup == 'trimester' %}
   <div><b>Finish setting up: step 1 of 2</b><div class="mu">Set up your trimester (Trimester 1, 2 or 3, MMU term and its dates) so StudyMate knows your weeks and exam dates.</div></div>
-  <a class="btn" href="{{ url_for('account.profile') }}">Set up trimester</a>
+  <a class="btn" href="{{ url_for('account.profile', tab='trimester') }}">Set up trimester</a>
   {% elif setup == 'next' %}
   <div><b>{{ user.trimester.name }} has ended</b><div class="mu">Ready for your next trimester? Set it up, then add its subjects.</div></div>
-  <a class="btn" href="{{ url_for('account.profile') }}">Start next trimester</a>
+  <a class="btn" href="{{ url_for('account.profile', tab='trimester') }}">Start next trimester</a>
   {% else %}
   <div><b>Finish setting up: step 2 of 2</b><div class="mu">Add your subjects for {{ user.trimester.name }}, then add your tasks.</div></div>
   <a class="btn" href="{{ url_for('subjects.subjects') }}">Add subjects</a>
@@ -38,7 +38,7 @@
   {% else %}
   {# no trimester yet: a reminder that links to Profile #}
   <div class="row"><span class="mu">Add your trimester to see which week you are in.</span>
-    <a class="btn g" href="{{ url_for('account.profile') }}">Set up trimester</a></div>
+    <a class="btn g" href="{{ url_for('account.profile', tab='trimester') }}">Set up trimester</a></div>
   {% endif %}
 </div>
 <br />
@@ -63,7 +63,7 @@
 </div>
 <br />
 
-{# W6: weekly workload (routes/dashboard.py, game.weekly_workload). The bar is full at 2x your usual week. #}
+{# W6: weekly workload (routes/dashboard.py, rules.weekly_workload). The bar is full at 2x your usual week. #}
 <div class="card" id="workload">
   <div class="row">
     <b>Workload this week: <span class="load {{ workload.level|lower|replace(' ', '-') }}">{{ workload.level }}</span></b>
@@ -76,7 +76,7 @@
     {% elif workload.level == 'Low' %}Under 0.7x your usual week. A good time to get ahead on bigger tasks.
     {% else %}About your usual week.{% endif %}
     Score = the Smart score of every open or overdue task due by the next 7 days, added up.
-    <a href="{{ url_for('insights.analytics') }}">Compare with your past 4 weeks</a>
+    <a href="{{ url_for('insights.insights') }}">Compare with your past 4 weeks</a>
   </p>
 </div>
 <br />
@@ -90,7 +90,7 @@
 <br />
 {% endif %}
 
-{# W6: sort buttons (game.SORTS). Each is a plain link (?sort=...), so the choice shows in the address bar.
+{# W6: sort buttons (rules.SORTS). Each is a plain link (?sort=...), so the choice shows in the address bar.
    The line under them explains the order. The tick button on each row finishes the task. #}
 <div class="sort-bar" id="sort" role="group" aria-label="Sort tasks">
   <span class="mu">Sort by</span>
@@ -100,9 +100,9 @@
   {% endfor %}
 </div>
 <p class="sub">{% for key, _, why in sorts %}{% if key == sort %}Inside each section: {{ why }}{% endif %}{% endfor %}
-  {# W5: stage from game.stage_multiplier (only changes the Smart order) #}
+  {# W5: stage from rules.stage_multiplier (only changes the Smart order) #}
   {% if sort == 'smart' %}{% if stage == 1.5 %}Study week and exams: exams, tests and projects count 1.5x.{% elif stage > 1 %}Last 3 weeks of teaching: exams, tests and projects count 1.2x.{% endif %}{% endif %}</p>
-{# W6: the Smart order in plain words, with a worked example (numbers from game.task_score) #}
+{# W6: the Smart order in plain words, with a worked example (numbers from rules.task_score) #}
 {% if sort == 'smart' %}
 <details class="note">
   <summary><b>How does Smart work?</b></summary>
@@ -119,7 +119,7 @@
     Same score, so the earlier due date wins: the essay comes first. A High report due today scores 3 × 1 = 3 and beats both.</p>
 </details>
 {% endif %}
-{% if not stats.today and not stats.upcoming and not stats.overdue %}<div class="card mu">Nothing to do. Enjoy the break.</div><br />{% endif %}
+{% if not stats.today and not stats.upcoming and not stats.overdue %}<div class="card mu">{% if stats.done %}Nothing to do. Enjoy the break.{% else %}No tasks yet. <a href="{{ url_for('tasks.tasks', new=1) }}">Add your first task</a> and it shows here.{% endif %}</div><br />{% endif %}
 
 {# After W4 feedback: every open task, split into 3 sections. ?show=<key> opens one section in full. #}
 {% for sec in sections %}{% if sec.total %}
@@ -142,6 +142,6 @@
   <b>Study hours</b>
   <p>Studied <b>{{ '%g'|format(hours.studied) }} h</b> in the last 7 days.
      Tasks due in the next 7 days need <b>{{ '%g'|format(hours.needed) }} h</b>.</p>
-  {% if hours.studied < hours.needed %}<p class="mu">You are behind. Plan some study time today.</p>{% endif %}
+  {% if hours.studied < hours.needed %}<p class="mu">You are behind. <a href="{{ url_for('planner.planner') }}">Plan your study time</a>.</p>{% endif %}
 </div>
 {% endblock %}
