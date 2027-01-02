@@ -1,1 +1,85 @@
-/*hi*/
+/* groups.css - the Groups pages.   [OWNER: Zhi Hui] */
+
+.count {                            /* waiting invitations, on the Groups tab */
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--dg);
+  color: #fff;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ---------- groups: member list with an arrow ---------- */
+.av {                               /* round picture with the first letter */
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 800;
+}
+
+.av0 { background: #2f7d5b; }
+.av1 { background: #3b6fb6; }
+.av2 { background: #a8562a; }
+.av3 { background: #8a4fa3; }
+.av4 { background: #b23a5e; }
+.av5 { background: #55662f; }
+
+.grp summary,
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.grp summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.grp summary::-webkit-details-marker {
+  display: none;
+}
+
+.arrow {                            /* points right when closed, down when open */
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: 0 6px;
+  border: solid var(--at);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+
+.grp[open] .arrow {
+  transform: rotate(45deg);
+}
+
+.grp .grow {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.person {
+  padding: 8px 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.person .mu {
+  font-size: 12px;
+}
+
+.grp summary + .person {
+  margin-top: 8px;
+}
+
+.person form {
+  margin: 0;
+}
