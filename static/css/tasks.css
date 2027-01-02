@@ -1,1 +1,167 @@
-/*hi*/
+/* tasks.css - the task board and task rows.   [OWNER: Tan Yu Zhe] */
+
+/* ===== W3: dashboard counters and task list ===== */
+.n {
+  font: 800 26px Nunito;
+  letter-spacing: -0.01em;
+  color: var(--at);
+}
+
+.n.w {
+  color: var(--dg);                 /* "Overdue" number in the warning colour */
+}
+
+/* one task as a row: name on the left, priority and buttons on the right */
+.task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.t {
+  flex: 1;
+  font-weight: 700;
+}
+
+.ds {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--mu);
+  margin-top: 3px;
+  white-space: pre-line;            /* keeps the line breaks the student typed */
+}
+
+.pri {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--mu);
+}
+
+/* ===== W4: tick button, kanban board =====
+   .chk = round tick (border colour = priority), .col = drop zone, .kc = card, .over = column under the dragged card */
+.chk {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 3px solid var(--mu);
+  background: none;
+  flex: none;
+}
+
+.chk.p4 { border-color: #ff4d6d; }   /* Critical */
+.chk.p3 { border-color: #ffb020; }   /* High */
+.chk.p2 { border-color: #4da3ff; }   /* Medium */
+
+.chk:hover {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.task.done {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.kb {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.col {
+  background: color-mix(in srgb, var(--sf), var(--bg) 40%);
+  border: 2px dashed var(--ln);
+  border-radius: 20px;
+  padding: 10px;
+  min-height: 170px;
+}
+
+.col.d {
+  max-height: 560px;                /* Completed can get long: scroll inside it */
+  overflow-y: auto;
+}
+
+.col.over {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--sf));
+}
+
+.col h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.kc {
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  border-radius: 16px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  cursor: grab;
+}
+
+.kc.dg {
+  opacity: 0.4;                     /* the card being dragged */
+}
+
+.kc .ds {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+  max-height: 58px;
+  overflow: hidden;
+}
+
+.kc .ac button {
+  background: none;
+  border: 1px solid var(--ln);
+  border-radius: 99px;
+  padding: 0 9px;
+  font-size: 13px;
+  color: var(--mu);
+}
+
+@media (max-width: 700px) {
+  .kb {
+    grid-template-columns: 1fr;     /* phones: columns stack */
+  }
+}
+
+/* Task filter bar (Tan): search and Apply on one row, the other boxes open under it */
+.flt {
+  margin-bottom: 12px;
+}
+
+.flt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.flt summary {
+  width: max-content;
+  margin-top: 6px;
+  color: var(--at);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.flt-more {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  align-items: end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.flt input,
+.flt select {
+  display: block;
+  width: 100%;
+  background: var(--bg);
+  border: 2px solid var(--ln);
+  border-radius: 14px;
+  padding: 7px 10px;
+}

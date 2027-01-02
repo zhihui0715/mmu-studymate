@@ -1,11 +1,9 @@
 /* [OWNER: Tan Yu Zhe] */
 /* ======================================================================
-   MMU StudyMate - style.css (every page uses this one file)
-   WEEK 2 VERSION: only the styles the W2 pages use (welcome, log in, sign up, subjects, journal).
-   Sections here: 1 theme  2 base  3 layout  4 components  5 login/sign up  6 toast message
-                  8 responsive  9 links styled as buttons  10 journal moods  12 welcome page  15 password box
-   The missing numbers (7 kanban, 11 friends, 13 profile week box, 14 planner/insights) and the rest
-   of 6 (calendar, progress ring, rewards grid) are added in the week their pages are built.
+   MMU StudyMate - style.css - the shared look: colours, layout, menu, buttons, right column
+   Every page also loads one file per feature, linked in templates/base.html:
+     journal.css, dashboard.css, insights.css (Kong)   tasks.css, calendar.css (Tan)
+     account.css, groups.css (Zhi Hui)
 
    CODE STYLE (spacing rules used in this file)
      - 2 spaces per indent level, no tabs.
@@ -17,8 +15,8 @@
 
 
 /* ===== 1. THEME VARIABLES =====
-   Every colour is a CSS variable. base.html overwrites --accent, --ink and --tint with the
-   colours of the vibe the student picked, so the whole UI recolours without touching other CSS.
+   Every colour is a CSS variable. base.html overwrites --accent and --ink with the
+   theme colour the student picked on Profile (data.THEMES), so the whole UI recolours without touching other CSS.
    The app is light only. --at is the accent used for TEXT (darker, so it stays readable on white). */
 
 :root {
@@ -264,6 +262,94 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  padding-left: 8px;                /* room for the bar beside the current page */
+}
+
+/* The menu is as high as the screen, and space-between shares the free space evenly between the pages,
+   so all of them fit without a scrollbar */
+@media (min-width: 801px) {
+  .tabs {
+    height: calc(100vh - 100px);
+    max-height: 700px;              /* very tall screens: do not spread too far */
+    justify-content: space-between;
+  }
+
+  .tabs .tab {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+
+  .tabs .tab-line {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+}
+
+/* W8: small menu. Only the icons stay, and the page in the middle gets the free space */
+.menu-btn {
+  margin: 0;
+}
+
+.menu-btn .tab {
+  width: 100%;
+  color: var(--mu);
+}
+
+@media (min-width: 801px) {
+  .shell.small {
+    grid-template-columns: 62px minmax(0, 1fr);
+  }
+
+  .small .tab {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .small .tab span {
+    display: none;
+  }
+
+  .small .menu-btn .icon {
+    transform: rotate(180deg);      /* the arrow points right: open the menu */
+  }
+
+  .small .count {                   /* invitation number: on the corner of the icon */
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+}
+
+@media (min-width: 1101px) {
+  .shell.small {
+    grid-template-columns: 62px minmax(0, 1fr) 260px;
+  }
+}
+
+@media (max-width: 800px) {
+  .menu-btn {
+    display: none;                  /* phones: the menu is already one short row */
+  }
+}
+
+/* W8: a line between the groups of the menu, and one icon per page (static/img/icons.svg) */
+.tab-line {
+  width: calc(100% - 24px);
+  margin: 10px 12px;
+  border: 0;
+  border-top: 1px solid var(--ln);
+}
+
+.icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;             /* same colour as the text beside it */
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .tab {
@@ -399,6 +485,11 @@ h2 {
   margin-top: 3px;
 }
 
+.fl input[type="color"] {
+  height: 42px;
+  padding: 4px 8px;
+}
+
 /* Inline validation message under forms */
 .err {
   color: var(--dg);
@@ -409,37 +500,14 @@ h2 {
 }
 
 
-/* ===== 5. LOGIN / SIGN UP SCREEN ===== */
-
-.au {
-  min-height: 90vh;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-}
-
-.ac {
-  max-width: 380px;
-  width: 100%;
-  text-align: center;
-}
-
-.ac .fl {
-  text-align: left;
-}
-
-.stage {
-  display: flex;
-  justify-content: center;
-}
-
+/* Links */
 a {
   color: var(--at);
   font-weight: 800;
 }
 
 
-/* ===== 6. CALENDAR, PROGRESS RING, REWARDS GRID ===== */
+/* ===== 6. POP-UP MESSAGE ===== */
 
 /* Small pop-up message at the bottom of the screen */
 .toast {
@@ -468,13 +536,13 @@ a {
   }
 }
 
-/* Medium screens: level card goes back to a wide strip above the page */
+/* Medium screens: the right column goes under the page */
 @media (max-width: 1100px) {
 .shell {
     grid-template-columns: 170px minmax(0, 1fr);
     grid-template-areas:
-      "rail rail"
-      "nav main";
+      "nav main"
+      "nav rail";
   }
 
 .rail {
@@ -487,9 +555,9 @@ a {
 .shell {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      "rail"
       "nav"
-      "main";
+      "main"
+      "rail";
   }
 
 .tabs {
@@ -497,6 +565,11 @@ a {
     flex-direction: row;
     overflow-x: auto;
     gap: 8px;
+    padding-left: 0;
+  }
+
+.tab-line {
+    display: none;
   }
 
 .tab {
@@ -545,741 +618,7 @@ a.tab {
 }
 
 
-/* ===== 10. JOURNAL MOOD FACES =====
-   Each mood face is a radio button (no JavaScript needed). The round radio circle is hidden
-   and the label around it is styled as a big face button. */
-
-.mood label {
-  font-size: 26px;
-  background: var(--bg);
-  border: 2px solid var(--ln);
-  border-radius: 16px;
-  padding: 6px 10px;
-  cursor: pointer;
-}
-
-.mood label:has(input:checked) {
-  border-color: var(--accent);
-  transform: scale(1.15);
-}
-
-.mood label:has(input:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.mood input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-
-/* ===== 12. WELCOME (LANDING) PAGE =====
-   Shown at "/" to people who are not logged in. Uses the same colour variables as the app,
-   so it follows light and dark mode too. */
-
-html {
-  scroll-behavior: smooth;
-}
-
-.land {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 0 16px 40px;
-}
-
-.land-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--ln);
-}
-
-a.land-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font:
-    12px "Press Start 2P",
-    monospace;
-  color: var(--at);
-  text-decoration: none;
-}
-
-.land-links {
-  display: flex;
-  gap: 18px;
-}
-
-.land-links a {
-  color: var(--tx);
-  text-decoration: none;
-}
-
-.land-links a:hover {
-  color: var(--at);
-}
-
-.land-cta {
-  display: flex;
-  gap: 8px;
-}
-
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 32px;
-  align-items: center;
-  padding: 48px 0 32px;
-}
-
-.hero h1 {
-  font-size: 38px;
-  line-height: 1.15;
-  margin: 12px 0;
-}
-
-.hero-sub {
-  font-size: 17px;
-  color: var(--mu);
-  margin: 0 0 20px;
-}
-
-.hero-btns {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-
-.big-btn {
-  padding: 12px 24px;
-  font-size: 16px;
-}
-
-/* Static picture of the Task board (sample data) */
-.preview {
-  background: var(--sf);
-  border: 1px solid var(--ln);
-  border-radius: 20px;
-  padding: 12px;
-}
-
-.preview-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.preview-bar i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--ln);
-}
-
-.preview-bar span {
-  margin-left: 8px;
-}
-
-.preview-cols {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.pcol {
-  border: 2px dashed var(--ln);
-  border-radius: 14px;
-  padding: 8px;
-}
-
-.pcol h3 {
-  display: flex;
-  justify-content: space-between;
-  margin: 0 0 6px;
-  font-size: 12px;
-}
-
-.pcard {
-  display: grid;
-  gap: 2px;
-  background: var(--bg);
-  border: 1px solid var(--ln);
-  border-radius: 12px;
-  padding: 8px;
-  margin-bottom: 6px;
-  font-size: 12px;
-}
-
-.pcard .mu {
-  font-size: 11px;
-}
-
-.pcard.done {
-  opacity: 0.6;
-}
-
-.preview-level {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 8px;
-  padding: 8px 10px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--accent) 14%, var(--sf));
-}
-
-.land-sec {
-  padding: 48px 0 8px;
-  scroll-margin-top: 12px;
-}
-
-.land-sec h2 {
-  font-size: 28px;
-}
-
-.feat-grid,
-.steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.feat,
-.step {
-  margin: 0;
-}
-
-.feat h3 {
-  margin: 0 0 6px;
-}
-
-.feat p,
-.step p {
-  margin: 0;
-}
-
-.num {
-  display: inline-grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--ink);
-  font-weight: 800;
-  margin-bottom: 8px;
-}
-
-.step b {
-  display: block;
-  margin-bottom: 4px;
-}
-
-.land-end {
-  margin-top: 48px;
-  padding: 36px 16px;
-  text-align: center;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--sf)), var(--sf));
-}
-
-.land-foot {
-  margin-top: 28px;
-  text-align: center;
-}
-
-@media (max-width: 800px) {
-.hero {
-    grid-template-columns: minmax(0, 1fr);
-    padding-top: 28px;
-  }
-
-.hero h1 {
-    font-size: 30px;
-  }
-
-.land-links {
-    display: none;
-  }
-
-.feat-grid,
-  .steps {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-
-/* ===== 15. PASSWORD BOX WITH A SHOW / HIDE BUTTON (see static/js/password.js) ===== */
-
-/* a <span>, because a <label> may only hold inline elements; display: block makes it act like a box */
-.pw {
-  position: relative;
-  display: block;
-}
-
-.pw input {
-  padding-right: 64px !important;   /* room for the button inside the box */
-}
-
-.pw-toggle {
-  position: absolute;
-  right: 8px;
-  bottom: 7px;
-  background: none;
-  border: 0;
-  color: var(--at);
-  font-weight: 800;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.hint {
-  display: block;
-  font-weight: 500;
-  font-size: 12px;
-  color: var(--mu);
-  margin-top: 3px;
-}
-
-/* ===== [OWNER: Tan Yu Zhe] W3: dashboard counters and task list ===== */
-.n {
-  font: 800 26px Nunito;
-  letter-spacing: -0.01em;
-  color: var(--at);
-}
-
-.n.w {
-  color: var(--dg);                 /* "Overdue" number in the warning colour */
-}
-
-/* one task as a row: name on the left, priority and buttons on the right */
-.task {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.t {
-  flex: 1;
-  font-weight: 700;
-}
-
-.ds {
-  font-weight: 500;
-  font-size: 13px;
-  color: var(--mu);
-  margin-top: 3px;
-  white-space: pre-line;            /* keeps the line breaks the student typed */
-}
-
-.pri {
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--mu);
-}
-
-
-/* ===== [OWNER: Tan Yu Zhe] W4: tick button, kanban board =====
-   .chk = round tick (border colour = priority), .col = drop zone, .kc = card, .over = column under the dragged card */
-.chk {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 3px solid var(--mu);
-  background: none;
-  flex: none;
-}
-
-.chk.p4 { border-color: #ff4d6d; }   /* Critical */
-.chk.p3 { border-color: #ffb020; }   /* High */
-.chk.p2 { border-color: #4da3ff; }   /* Medium */
-
-.chk:hover {
-  background: color-mix(in srgb, var(--accent) 35%, transparent);
-}
-
-.task.done {
-  opacity: 0.45;
-  text-decoration: line-through;
-}
-
-.kb {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  align-items: start;
-}
-
-.col {
-  background: color-mix(in srgb, var(--sf), var(--bg) 40%);
-  border: 2px dashed var(--ln);
-  border-radius: 20px;
-  padding: 10px;
-  min-height: 170px;
-}
-
-.col.d {
-  max-height: 560px;                /* Completed can get long: scroll inside it */
-  overflow-y: auto;
-}
-
-.col.over {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, var(--sf));
-}
-
-.col h3 {
-  margin: 0 0 8px;
-  font-size: 14px;
-  display: flex;
-  justify-content: space-between;
-}
-
-.kc {
-  background: var(--sf);
-  border: 1px solid var(--ln);
-  border-radius: 16px;
-  padding: 10px 12px;
-  margin-bottom: 8px;
-  cursor: grab;
-}
-
-.kc.dg {
-  opacity: 0.4;                     /* the card being dragged */
-}
-
-.kc .ds {
-  margin: 4px 0;
-  overflow-wrap: anywhere;
-  max-height: 58px;
-  overflow: hidden;
-}
-
-.kc .ac button {
-  background: none;
-  border: 1px solid var(--ln);
-  border-radius: 99px;
-  padding: 0 9px;
-  font-size: 13px;
-  color: var(--mu);
-}
-
-@media (max-width: 700px) {
-  .kb {
-    grid-template-columns: 1fr;     /* phones: columns stack */
-  }
-}
-
-
-/* ===== [OWNER: Zhi Hui] W4: profile "which week am I in" box and week strip ===== */
-.now-box {
-  margin: 10px 0 4px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--accent) 14%, var(--sf));
-  border: 1px solid var(--accent);
-}
-
-.now-big {
-  font: 800 30px Nunito;
-  color: var(--at);
-  line-height: 1.2;
-}
-
-.now-big .mu {
-  font-size: 16px;
-}
-
-.weekstrip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 8px 0;
-}
-
-.wk {                               /* one box per teaching week */
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  border: 1px solid var(--ln);
-  background: var(--sf);
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--mu);
-}
-
-.wk.past {
-  background: color-mix(in srgb, var(--accent) 30%, var(--sf));
-  border-color: transparent;
-  color: var(--tx);
-}
-
-.wk.now {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--ink);
-  transform: scale(1.15);
-}
-
-.now-preview {
-  min-height: 20px;
-  margin: 6px 0;
-  color: var(--at);
-}
-
-
-/* ===== [OWNER: Zhi Hui] after W4 feedback: trimester chip in the top bar ===== */
-/* A small accent pill with a dot. It links to Profile, so it lifts a little on hover (no underline). */
-a.tri-chip {                        /* "a." so it wins over the a.chip rule above */
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--at);
-  background: color-mix(in srgb, var(--accent) 14%, var(--sf));
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--ln));
-  transition: border-color 0.15s, transform 0.15s;
-}
-
-a.tri-chip i {                       /* the dot */
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-a.tri-chip:hover {
-  border-color: var(--accent);
-  transform: translateY(-1px);
-}
-
-
-/* ===== [OWNER: Kong Fu Sheng] after W4 feedback: clickable counter cards ===== */
-a.link-card {                       /* each counter jumps to its section (or the Completed column) */
-  display: block;
-  color: inherit;
-  text-decoration: none;
-  transition: border-color 0.15s, transform 0.15s;
-}
-
-a.link-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
-}
-
-a.link-card.warn:hover {
-  border-color: var(--dg);          /* Overdue: red border */
-}
-
-
-/* ===== W5 ===== */
-
-/* Delete account button (Zhi Hui) */
-.btn.danger {
-  background: var(--dg);
-  color: #fff;
-}
-
-/* Task filter bar (Tan): the search box takes a full row, the other filters share the rows below */
-.flt {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.flt input,
-.flt select {
-  display: block;
-  width: 100%;
-  background: var(--bg);
-  border: 2px solid var(--ln);
-  border-radius: 14px;
-  padding: 7px 10px;
-}
-
-.flt input[name='q'] {
-  grid-column: 1 / -1;
-}
-
-
-/* ===== [OWNER: Kong Fu Sheng] W6: priority tag on each dashboard task (supervisor feedback) =====
-   Same colours as the tick circle (.chk.p1 to .p4), so the priority is easy to spot. */
-.pri.p4,
-.pri.p3,
-.pri.p2,
-.pri.p1 {
-  padding: 2px 8px;
-  border-radius: 99px;
-  border: 2px solid currentColor;
-}
-
-.pri.p4 { color: #ff4d6d; }   /* Critical */
-.pri.p3 { color: #ffb020; }   /* High */
-.pri.p2 { color: #4da3ff; }   /* Medium */
-.pri.p1 { color: var(--mu); } /* Low */
-
-
-/* ===== [OWNER: Zhi Hui] W6: Profile trimester list and the tidy date rows =====
-   .term-row = one saved trimester; .term-dates = 3 rows of: label, start date, "to", end date */
-.term-row {
-  padding: 10px 0;
-  border-top: 1px solid var(--ln);
-}
-
-.term-name-row {                    /* Profile form: MMU term, then Foundation 1 / 2 / 3 in one row below */
-  display: grid;
-  gap: 4px;
-}
-
-.pills {                            /* Foundation 1 / 2 / 3: radio buttons that look like soft pills */
-  border: 0;
-  padding: 0;
-  margin: 0;
-}
-
-.pills legend {
-  font-weight: 700;
-  margin-bottom: 3px;
-}
-
-.pill input {                       /* hide the round radio dot; the pill shows the choice */
-  position: absolute;
-  opacity: 0;
-}
-
-.pill span {
-  display: inline-block;
-  margin: 0 6px 6px 0;
-  padding: 9px 16px;
-  border: 2px solid var(--ln);
-  border-radius: 99px;
-  background: var(--bg);
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.pill input:checked + span {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 25%, var(--sf));
-  color: var(--at);
-}
-
-.pill input:focus-visible + span {  /* keyboard users can see where they are */
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.term-dates {
-  display: grid;
-  grid-template-columns: 100px 1fr auto 1fr;
-  gap: 8px 10px;
-  align-items: center;
-  margin: 10px 0 4px;
-}
-
-.term-dates span:not(.mu) {
-  font-weight: 800;
-}
-
-.term-dates input {                 /* same look as the other form boxes (.fl input) */
-  width: 100%;
-  min-width: 0;
-  background: var(--bg);
-  border: 2px solid var(--ln);
-  border-radius: 14px;
-  padding: 9px 12px;
-}
-
-.study-tick {                       /* W6: "This trimester has a study week" spans the whole row */
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.term-dates .study-tick input {     /* a normal tick box, not a date box */
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  accent-color: var(--accent);
-}
-
-.term-dates [hidden] {
-  display: none;
-}
-
-@media (max-width: 560px) {
-  .term-dates {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);  /* phones: the label goes on its own line; minmax(0) stops the date boxes overflowing */
-  }
-  .term-dates span:not(.mu) {
-    grid-column: 1 / -1;
-  }
-}
-
-/* ---------- [OWNER: Kong Fu Sheng] W6 weekly workload level ---------- */
-.load {
-  padding: 1px 10px;
-  border-radius: 99px;
-  border: 2px solid var(--ln);
-}
-
-.load.high {
-  border-color: #ef4d6b;
-  color: #ef4d6b;
-}
-
-.load.moderate {
-  border-color: #f5a623;
-  color: #c27c00;
-}
-
-.load.low {
-  border-color: var(--accent);
-  color: var(--at);
-}
-
-/* ---------- [OWNER: Kong Fu Sheng] W6 Dashboard sort buttons ---------- */
-.sort-bar {                         /* "Sort by  Smart  Priority  Due date  Subject" */
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 4px;
-}
-
-.chip {
-  padding: 5px 14px;
-  border: 2px solid var(--ln);
-  border-radius: 99px;
-  background: var(--bg);
-  font-weight: 800;
-  text-decoration: none;
-  color: inherit;
-}
-
-.chip:hover {
-  border-color: var(--accent);
-}
-
-.chip.on {                          /* the sort in use */
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 25%, var(--sf));
-  color: var(--at);
-}
-
-/* ---------- [OWNER: Zhi Hui] W6 help notes (Profile, Subjects, Dashboard "How does Smart work?") ---------- */
+/* ---------- W6 help notes (Profile, Subjects, Dashboard "How does Smart work?") ---------- */
 .note {
   margin: 8px 0 12px;
   padding: 10px 14px;
@@ -1310,157 +649,88 @@ a.link-card.warn:hover {
   font-weight: 800;
 }
 
-/* ===== W7 ===== */
 
-/* ---------- [OWNER: Kong Fu Sheng] Smart score beside each dashboard task ---------- */
-.score {
+/* ---------- right column ---------- */
+
+/* The MMU bee beside the week, without JavaScript:
+   1. it floats all the time (.mascot, section 3)   2. on hover or tap it spins once and grows (beeSpin) */
+.bee {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  outline: none;
+}
+
+.bee .mascot {
+  width: 92px;
+}
+
+.bee:hover .mascot,
+.bee:focus .mascot {
+  animation: beeSpin 0.8s ease-out forwards;   /* forwards = stay big at the end */
+}
+
+.bee.big {                          /* Dashboard: big bee, the week under it */
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+
+.bee.big .mascot {
+  width: 170px;
+}
+
+@keyframes beeSpin {
+  to {
+    transform: rotate(360deg) scale(1.12);
+  }
+}
+
+.side-line {
+  margin-top: 8px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.side-buttons {
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+
+.side-buttons form {
+  margin: 0;
+}
+
+.side-buttons.pair {                /* Add task and Write journal: same width, side by side */
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 12px;
+}
+
+.side-buttons.pair .btn {
+  display: grid;
+  place-items: center;              /* both texts in the middle, same height */
+  padding: 8px 6px;
+  font-size: 14px;
+}
+
+.rail .side-line + .side-line {     /* a thin line between two tasks */
+  padding-top: 8px;
+  border-top: 1px solid var(--ln);
+}
+
+
+/* ---------- small shared pieces ---------- */
+.tag {
   padding: 1px 10px;
   border-radius: 99px;
   background: color-mix(in srgb, var(--accent) 16%, var(--sf));
   color: var(--at);
   font-size: 12px;
   font-weight: 800;
-  white-space: nowrap;
 }
 
-/* ---------- [OWNER: Tan Yu Zhe] Calendar page ---------- */
-.cal {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-}
-
-.cal-head {
-  text-align: center;
-  color: var(--mu);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.cal-day {
-  min-height: 62px;
-  padding: 5px 7px;
-  background: var(--sf);
-  border: 2px solid var(--ln);
-  border-radius: 12px;
-  color: inherit;
-  font-size: 13px;
-  text-decoration: none;
-}
-
-.cal-day:hover,
-.cal-day.today {                    /* today: accent border */
-  border-color: var(--accent);
-}
-
-.cal-day.sel {                      /* the chosen day: filled */
-  background: color-mix(in srgb, var(--accent) 22%, var(--sf));
-}
-
-.cal-dots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  margin-top: 4px;
-}
-
-.cal-dots .dot {
-  margin: 0;
-}
-
-.dot.old {                          /* completed task */
-  opacity: .35;
-}
-
-/* ---------- [OWNER: Tan Yu Zhe] Achievements page ---------- */
-.ach-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.ach {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  margin: 0;
-}
-
-.ach-icon {
-  font-size: 30px;
-  line-height: 1.1;
-}
-
-.ach.locked .ach-icon {
-  filter: grayscale(1);
-  opacity: .5;
-}
-
-.ach-done {
-  color: var(--at);
-  font-size: 13px;
-  font-weight: 800;
-}
-
-/* ---------- [OWNER: Tan Yu Zhe] Insights page ---------- */
-canvas[data-chart] {
-  margin: 10px 0;
-}
-
-/* ---------- [OWNER: Zhi Hui] Activity log page ---------- */
-.act {
-  padding-top: 4px;
-  padding-bottom: 4px;
-}
-
-.act-row {                          /* time | what happened | task name */
-  display: grid;
-  grid-template-columns: 56px 190px minmax(0, 1fr);
-  gap: 12px;
-  align-items: center;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--ln);
-  overflow-wrap: anywhere;
-}
-
-.act-row:last-child {
-  border-bottom: 0;
-}
-
-@media (max-width: 560px) {         /* phones: the task name goes under the action */
-  .act-row {
-    grid-template-columns: 48px minmax(0, 1fr);
-    gap: 2px 10px;
-  }
-  .act-row span:last-child {
-    grid-column: 2;
-  }
-}
-
-/* ---------- [OWNER: Kong Fu Sheng] Insights "Week by week" table ---------- */
-.weeks {
-  width: 100%;
-  margin-top: 8px;
-  border-collapse: collapse;
-}
-
-.weeks th,
-.weeks td {
-  padding: 12px 8px 12px 0;
-  border-bottom: 1px solid var(--ln);
-  text-align: left;
-}
-
-.weeks td {
-  white-space: nowrap;
-}
-
-.weeks th {
-  color: var(--mu);
-  font-size: 13px;
-}
-
-.weeks tr:last-child td {
-  border-bottom: 0;
+.mu.line,
+.bar.line {                        /* a second line inside a link (a <div> is not allowed there) */
+  display: block;
 }

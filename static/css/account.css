@@ -1,1 +1,640 @@
-/*hi*/
+/* account.css - welcome, log in, sign up, email code, Profile, Achievements and Activity log.   [OWNER: Zhi Hui] */
+
+/* ===== 5. LOGIN / SIGN UP SCREEN ===== */
+
+.au {
+  min-height: 90vh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.ac {
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+}
+
+.ac .fl {
+  text-align: left;
+}
+
+.stage {
+  display: flex;
+  justify-content: center;
+}
+
+/* ===== 12. WELCOME (LANDING) PAGE =====
+   Shown at "/" to people who are not logged in. Uses the same colour variables as the app,
+   so it follows light and dark mode too. */
+
+html {
+  scroll-behavior: smooth;
+}
+
+.land {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+}
+
+.land-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--ln);
+}
+
+a.land-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font:
+    12px "Press Start 2P",
+    monospace;
+  color: var(--at);
+  text-decoration: none;
+}
+
+.land-links {
+  display: flex;
+  gap: 18px;
+}
+
+.land-links a {
+  color: var(--tx);
+  text-decoration: none;
+}
+
+.land-links a:hover {
+  color: var(--at);
+}
+
+.land-cta {
+  display: flex;
+  gap: 8px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  padding: 48px 0 32px;
+}
+
+.hero h1 {
+  font-size: 38px;
+  line-height: 1.15;
+  margin: 12px 0;
+}
+
+.hero-sub {
+  font-size: 17px;
+  color: var(--mu);
+  margin: 0 0 20px;
+}
+
+.hero-btns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.big-btn {
+  padding: 12px 24px;
+  font-size: 16px;
+}
+
+/* Static picture of the Task board (sample data) */
+.preview {
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  border-radius: 20px;
+  padding: 12px;
+}
+
+.preview-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.preview-bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ln);
+}
+
+.preview-bar span {
+  margin-left: 8px;
+}
+
+.preview-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pcol {
+  border: 2px dashed var(--ln);
+  border-radius: 14px;
+  padding: 8px;
+}
+
+.pcol h3 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 6px;
+  font-size: 12px;
+}
+
+.pcard {
+  display: grid;
+  gap: 2px;
+  background: var(--bg);
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  padding: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.pcard .mu {
+  font-size: 11px;
+}
+
+.pcard.done {
+  opacity: 0.6;
+}
+
+.preview-level {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--sf));
+}
+
+.land-sec {
+  padding: 48px 0 8px;
+  scroll-margin-top: 12px;
+}
+
+.land-sec h2 {
+  font-size: 28px;
+}
+
+.feat-grid,
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.feat,
+.step {
+  margin: 0;
+}
+
+.feat h3 {
+  margin: 0 0 6px;
+}
+
+.feat p,
+.step p {
+  margin: 0;
+}
+
+.num {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.step b {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.land-end {
+  margin-top: 48px;
+  padding: 36px 16px;
+  text-align: center;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--sf)), var(--sf));
+}
+
+.land-foot {
+  margin-top: 28px;
+  text-align: center;
+}
+
+@media (max-width: 800px) {
+.hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 28px;
+  }
+
+.hero h1 {
+    font-size: 30px;
+  }
+
+.land-links {
+    display: none;
+  }
+
+.feat-grid,
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ===== 15. PASSWORD BOX WITH A SHOW / HIDE BUTTON (see static/js/password.js) ===== */
+
+/* a <span>, because a <label> may only hold inline elements; display: block makes it act like a box */
+.pw {
+  position: relative;
+  display: block;
+}
+
+.pw input {
+  padding-right: 64px !important;   /* room for the button inside the box */
+}
+
+.pw-toggle {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+  background: none;
+  border: 0;
+  color: var(--at);
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.hint {
+  display: block;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--mu);
+  margin-top: 3px;
+}
+
+/* ===== W4: profile "which week am I in" box and week strip ===== */
+.now-box {
+  margin: 10px 0 4px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--sf));
+  border: 1px solid var(--accent);
+}
+
+.now-big {
+  font: 800 30px Nunito;
+  color: var(--at);
+  line-height: 1.2;
+}
+
+.now-big .mu {
+  font-size: 16px;
+}
+
+.weekstrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 8px 0;
+}
+
+.wk {                               /* one box per teaching week */
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--ln);
+  background: var(--sf);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--mu);
+}
+
+.wk.past {
+  background: color-mix(in srgb, var(--accent) 30%, var(--sf));
+  border-color: transparent;
+  color: var(--tx);
+}
+
+.wk.now {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+  transform: scale(1.15);
+}
+
+.now-preview {
+  min-height: 20px;
+  margin: 6px 0;
+  color: var(--at);
+}
+
+/* ===== after W4 feedback: trimester chip in the top bar ===== */
+/* A small accent pill with a dot. It links to Profile, so it lifts a little on hover (no underline). */
+a.tri-chip {                        /* "a." so it wins over the a.chip rule above */
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--at);
+  background: color-mix(in srgb, var(--accent) 14%, var(--sf));
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--ln));
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+a.tri-chip i {                       /* the dot */
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+a.tri-chip:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+/* Delete account button (Zhi Hui) */
+.btn.danger {
+  background: var(--dg);
+  color: #fff;
+}
+
+/* ===== W6: Profile trimester list and the tidy date rows =====
+   .term-row = one saved trimester; .term-dates = 3 rows of: label, start date, "to", end date */
+.term-row {
+  padding: 10px 0;
+  border-top: 1px solid var(--ln);
+}
+
+.term-name-row {                    /* Profile form: MMU term, then Foundation 1 / 2 / 3 in one row below */
+  display: grid;
+  gap: 4px;
+}
+
+.pills {                            /* Foundation 1 / 2 / 3: radio buttons that look like soft pills */
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.pills legend {
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.pill input {                       /* hide the round radio dot; the pill shows the choice */
+  position: absolute;
+  width: 1px;                       /* invisible, so it must not take space on a phone */
+  opacity: 0;
+}
+
+.pill span {
+  display: inline-block;
+  margin: 0 6px 6px 0;
+  padding: 9px 16px;
+  border: 2px solid var(--ln);
+  border-radius: 99px;
+  background: var(--bg);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pill input:checked + span {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 25%, var(--sf));
+  color: var(--at);
+}
+
+.pill input:focus-visible + span {  /* keyboard users can see where they are */
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.term-dates {
+  display: grid;
+  grid-template-columns: 100px 1fr auto 1fr;
+  gap: 8px 10px;
+  align-items: center;
+  margin: 10px 0 4px;
+}
+
+.term-dates span:not(.mu) {
+  font-weight: 800;
+}
+
+.term-dates input {                 /* same look as the other form boxes (.fl input) */
+  width: 100%;
+  min-width: 0;
+  background: var(--bg);
+  border: 2px solid var(--ln);
+  border-radius: 14px;
+  padding: 9px 12px;
+}
+
+.study-tick {                       /* W6: "This trimester has a study week" spans the whole row */
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.term-dates .study-tick input {     /* a normal tick box, not a date box */
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+.term-dates [hidden] {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .term-dates {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);  /* phones: the label goes on its own line; minmax(0) stops the date boxes overflowing */
+  }
+  .term-dates span:not(.mu) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Achievements page ---------- */
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ach {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0;
+}
+
+.ach-icon {
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.ach.locked .ach-icon {
+  filter: grayscale(1);
+  opacity: .5;
+}
+
+.ach-done {
+  color: var(--at);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* ---------- Activity log page ---------- */
+.act {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.act-row {                          /* time | what happened | task name */
+  display: grid;
+  grid-template-columns: 56px 190px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--ln);
+  overflow-wrap: anywhere;
+}
+
+.act-row:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 560px) {         /* phones: the task name goes under the action */
+  .act-row {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 2px 10px;
+  }
+  .act-row span:last-child {
+    grid-column: 2;
+  }
+}
+
+/* ---------- email code ---------- */
+/* Email code: six boxes (40px wide, 8px between them) with one see-through input on top.
+   Every number takes 48px (40 + 8), so each one lands in the middle of its own box. 1ch = the width of one number. */
+.code6 {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  width: 280px;                     /* 6 boxes + 5 spaces */
+  margin: 18px auto 12px;
+  overflow: clip;                   /* hides the end of the input, which is a little wider ("hidden" could still scroll) */
+}
+
+.code6 span {
+  width: 40px;
+  height: 52px;
+  background: var(--bg);
+  border: 2px solid var(--ln);
+  border-radius: 12px;
+}
+
+.code6:focus-within span {          /* typing: the boxes take the theme colour */
+  border-color: var(--accent);
+}
+
+.code6 input {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 340px;
+  padding: 0 0 0 calc((40px - 1ch) / 2);
+  background: none;
+  border: 0;
+  outline: none;
+  color: inherit;
+  font: 700 24px Consolas, "Courier New", monospace;    /* every number has the same width */
+  letter-spacing: calc(48px - 1ch);
+}
+
+.link-btn {                         /* a button that looks like a link */
+  padding: 4px;
+  background: none;
+  border: 0;
+  color: var(--at);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* ---------- theme colour buttons on Profile ---------- */
+#theme {
+  scroll-margin-top: 90px;          /* stay below the top bar after a click */
+}
+
+.themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.theme {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 8px;
+  background: var(--sf);
+  border: 2px solid var(--ln);
+  border-radius: 99px;
+  font-weight: 700;
+}
+
+.theme:hover,
+.theme.on {
+  border-color: var(--accent);
+}
+
+.theme span {                       /* the round colour sample */
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  line-height: 30px;
+  text-align: center;
+}
+
+/* Profile: the email is text, not a box */
+.fixed {
+  margin-top: 6px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.tabs-row {                         /* the small tabs of Profile */
+  margin-bottom: 16px;
+}

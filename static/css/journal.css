@@ -1,0 +1,30 @@
+/* journal.css - the Journal page.   [OWNER: Kong Fu Sheng] */
+
+/* ===== 10. JOURNAL MOOD FACES =====
+   Each mood face is a radio button (no JavaScript needed). The round radio circle is hidden
+   and the label around it is styled as a big face button. */
+
+.mood label {
+  font-size: 26px;
+  background: var(--bg);
+  border: 2px solid var(--ln);
+  border-radius: 16px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.mood label:has(input:checked) {
+  border-color: var(--accent);
+  transform: scale(1.15);
+}
+
+.mood label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mood input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
